@@ -46,3 +46,13 @@ A plataforma não cria usuários de autenticação diretamente, pois isso exigir
 6. Entrar com conta de equipe e verificar que não consegue alterar cadastros-base.
 7. Entrar no segundo dispositivo e confirmar que os dados aparecem.
 
+
+## Atualização v2 (02/12/2026)
+
+Execute também `supabase-cronograma-aulas-v2.sql` (já aplicado no projeto atual). Ele:
+- confere a meta no banco (também ao trocar profissional/município de uma aula);
+- permite aulas e reuniões que terminam no dia seguinte (término antes do início);
+- libera a edição de aulas para administrador, quem criou ou o próprio profissional (e-mail do cadastro); reuniões para administrador ou quem criou;
+- impede ficar sem administrador ativo;
+- mostra para a Equipe apenas o próprio cadastro de acesso;
+- ativa a atualização em tempo real entre aparelhos.
