@@ -24,6 +24,7 @@
 .morebtn{pointer-events:none;font-size:.62rem;text-decoration:none}.daycell{min-height:54px}.daycell.has-events .daynum{color:var(--green)}
 .finish-controls{grid-template-columns:1fr}
 .mobilebar{justify-content:stretch;padding:6px 2px calc(6px + env(safe-area-inset-bottom));gap:2px}.mobilebar button{flex:1;min-width:0;background:none;color:#cfe3d8;padding:5px 1px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.62rem;font-weight:650;line-height:1.1}.mobilebar button b{font-size:1.05rem;font-weight:700}.mobilebar button.active{background:#ffffff22;color:#fff}}
+.stat[data-stat]{cursor:pointer;transition:border-color .15s,box-shadow .15s}.stat[data-stat]:hover{border-color:var(--green)}.stat[data-stat]:focus-visible{outline:2px solid var(--green);outline-offset:2px}.stat.open{border-color:var(--green);box-shadow:0 0 0 3px #d1e7dd;background:#f3faf6}.stat[data-stat] span::after{content:" ▾";color:var(--green)}.stat.open span::after{content:" ▴"}#statDetail{border-color:var(--green)}.listrow.open{background:#eef7f1}.stat-card-detail{padding:4px 0 8px}
 </style>
 </head>
 <body>
@@ -50,7 +51,8 @@
   <section>
    <section id="tab-dashboard" class="tab">
     <div class="section-title"><div><h2>Visão geral</h2><div class="note">Atualiza sozinho quando alguém da equipe altera algo</div></div><button class="primary" data-goto="agenda">＋ Agendar aula</button></div>
-    <div class="stats"><div class="stat"><span>Aulas programadas/realizadas</span><strong id="statUsed">0</strong></div><div class="stat"><span>Aulas ministradas</span><strong id="statDone">0</strong></div><div class="stat"><span>Aulas futuras agendadas</span><strong id="statScheduled">0</strong></div><div class="stat"><span>Metas de aulas cadastradas</span><strong id="statGoals">0</strong></div><div class="stat"><span>Aulas passadas sem registro</span><strong id="statPending">0</strong></div></div>
+    <div class="stats"><div class="stat" data-stat="used" role="button" tabindex="0" aria-expanded="false" title="Clique para ver a lista"><span>Aulas programadas/realizadas</span><strong id="statUsed">0</strong></div><div class="stat" data-stat="done" role="button" tabindex="0" aria-expanded="false" title="Clique para ver a lista"><span>Aulas ministradas</span><strong id="statDone">0</strong></div><div class="stat" data-stat="scheduled" role="button" tabindex="0" aria-expanded="false" title="Clique para ver a lista"><span>Aulas futuras agendadas</span><strong id="statScheduled">0</strong></div><div class="stat" data-stat="goals" role="button" tabindex="0" aria-expanded="false" title="Clique para ver a lista"><span>Metas de aulas cadastradas</span><strong id="statGoals">0</strong></div><div class="stat" data-stat="pending" role="button" tabindex="0" aria-expanded="false" title="Clique para ver a lista"><span>Aulas passadas sem registro</span><strong id="statPending">0</strong></div></div>
+    <div class="panel hidden" id="statDetail" aria-live="polite"></div>
     <div class="panel hidden" id="pendingPanel"><h2>⚠️ Aulas aguardando registro de execução</h2><p class="note">O horário já passou e a aula ainda não foi marcada como ministrada nem cancelada.</p><div id="pendingLessons"></div></div>
     <div class="panel"><h2>Próximas aulas</h2><div id="upcoming"></div></div>
     <div class="panel"><h2>Saldo de aulas por município</h2><div id="goalOverview"></div></div>
@@ -153,6 +155,7 @@ let user=null,role='equipe',db={members:[],cities:[],professionals:[],goals:[],m
 let editingLesson=null,editingMeeting=null,noticeTimer=null;
 let selectedLessonId=null,selectedLessonDay=null,selectedMeetingId=null,selectedMeetingDay=null;
 const monthListOpen={agenda:true,reunioes:true};
+let openStat=null,openStatLesson=null,dashLists={};
 let rtChannel=null,rtTimer=null,loading=false,reloadAgain=false;
 
 function msg(text,type){const el=$('globalMessage');el.textContent=text;el.className='notice'+(type?' '+type:'');el.classList.remove('hidden');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.classList.add('hidden'),6500)}
@@ -242,7 +245,14 @@ function renderDashboard(){const valid=db.lessons.filter(x=>x.status!=='cancelad
  $('statPending').closest('.stat').classList.toggle('alert',pending.length>0);
  $('pendingPanel').classList.toggle('hidden',!pending.length);$('pendingLessons').innerHTML=pending.map(l=>lessonCard(l)).join('');
  $('upcoming').innerHTML=future.length?future.slice(0,6).map(l=>lessonCard(l)).join(''):'<div class="empty">Nenhuma aula futura agendada.</div>';
+ dashLists={used:[...valid].sort(byTime),done:valid.filter(x=>x.status==='ministrada').sort(byTime).reverse(),scheduled:future,pending};document.querySelectorAll('[data-stat]').forEach(el=>{el.classList.toggle('open',el.dataset.stat===openStat);el.setAttribute('aria-expanded',el.dataset.stat===openStat?'true':'false')});renderStatDetail();
  const gs=activeGoals();$('goalOverview').innerHTML=gs.length?gs.map(g=>'<div class="item"><div class="itemtop"><div><b>'+esc(nameOf(db.professionals,g.profissional_id))+'</b><div class="muted">'+esc(nameOf(db.cities,g.municipio_id))+'</div></div><b>'+g.remaining+' restantes</b></div><div class="progress"><div style="width:'+Math.min(100,g.total_aulas?g.used/g.total_aulas*100:0)+'%"></div></div><small>'+g.used+' de '+g.total_aulas+' programadas/realizadas · '+g.done+' ministradas</small></div>').join(''):'<div class="empty">Cadastre profissionais, municípios e metas para começar.</div>'}
+
+const STAT_TITLES={used:'Aulas programadas/realizadas',done:'Aulas ministradas',scheduled:'Aulas futuras agendadas',goals:'Metas de aulas cadastradas',pending:'Aulas passadas sem registro'};
+function renderStatDetail(){const box=$('statDetail');if(!openStat){box.classList.add('hidden');box.innerHTML='';return}box.classList.remove('hidden');let body;
+ if(openStat==='goals'){const gs=activeGoals();body=gs.length?gs.map(g=>'<div class="item"><div class="itemtop"><div><b>'+esc(nameOf(db.professionals,g.profissional_id))+'</b><div class="muted">'+esc(nameOf(db.cities,g.municipio_id))+'</div></div><span class="badge">'+g.total_aulas+' aulas previstas</span></div><div class="progress"><div style="width:'+Math.min(100,g.total_aulas?g.used/g.total_aulas*100:0)+'%"></div></div><small>'+g.done+' ministradas · '+g.scheduled+' agendadas · '+g.remaining+' restantes</small>'+(g.observacoes?'<p class="note mini">'+esc(g.observacoes)+'</p>':'')+(role==='admin'?'<div class="actions"><button class="secondary" data-edit-goal="'+g.id+'">Alterar meta</button></div>':'')+'</div>').join(''):'<div class="empty">Nenhuma meta cadastrada.</div>'}
+ else{const list=dashLists[openStat]||[];body=list.length?list.map(l=>'<button type="button" class="listrow'+(openStatLesson===l.id?' open':'')+'" data-dash-lesson="'+l.id+'"><span><b>'+esc(br(l.data_aula)+' · '+timeRange(l.hora_inicio,l.hora_fim))+'</b><br><span class="muted">'+esc(nameOf(db.professionals,l.profissional_id)+' · '+nameOf(db.cities,l.municipio_id)+(l.titulo?' · '+l.titulo:''))+'</span></span>'+lessonTimingBadge(l)+'</button>'+(openStatLesson===l.id?'<div class="stat-card-detail">'+lessonCard(l)+'</div>':'')).join(''):'<div class="empty">Nenhuma aula nesta categoria.</div>'}
+ box.innerHTML='<div class="section-title"><h2>'+STAT_TITLES[openStat]+(openStat==='goals'?'':' ('+(dashLists[openStat]||[]).length+')')+'</h2><button class="secondary" type="button" data-close-stat>Fechar</button></div>'+(openStat!=='goals'&&(dashLists[openStat]||[]).length?'<p class="note mini" style="margin-top:-6px">Toque em uma aula para ver detalhes e ações.</p>':'')+body}
 
 // ---------- Aulas ----------
 function lessonCard(l,detail){const t=lessonTiming(l),contents=db.lessonContents.filter(x=>x.aula_id===l.id),can=canEditLesson(l);return '<article class="item '+cardClass(t)+'"><div class="itemtop"><div><b>'+esc(nameOf(db.professionals,l.profissional_id))+'</b><div class="muted">'+esc(nameOf(db.cities,l.municipio_id))+' · '+br(l.data_aula)+' · '+timeRange(l.hora_inicio,l.hora_fim)+'</div>'+(l.materia_id?'<div class="muted mini">Matéria: '+esc(nameOf(db.materias,l.materia_id))+'</div>':'')+'</div>'+lessonTimingBadge(l)+'</div>'+(l.titulo?'<p>'+esc(l.titulo)+'</p>':'')+(contents.length?'<p class="mini"><b>Conteúdos:</b> '+contents.map(x=>esc(x.titulo_snapshot)+' ('+({'ministrado':'feito','parcial':'parcial','pendente':'pendente'}[x.situacao]||'pendente')+')').join('; ')+'</p>':'')+(l.observacoes?'<p class="note mini">'+esc(l.observacoes)+'</p>':'')+'<div class="actions">'+(l.status==='agendada'?'<button class="primary" data-whatsapp-lesson="'+l.id+'">WhatsApp</button>':'')+(l.status==='agendada'&&can?'<button class="secondary" data-edit-lesson="'+l.id+'">Editar</button><button class="primary" data-finish="'+l.id+'">Registrar execução</button><button class="danger" data-cancel="'+l.id+'">Cancelar aula</button>':'')+(role==='admin'?'<button class="danger" data-delete-lesson="'+l.id+'">Excluir</button>':'')+(detail?'<button class="secondary" data-close-detail="agenda">Fechar</button>':'')+'</div></article>'}
@@ -343,6 +353,9 @@ function adminGuard(email,losesAdmin){const target=db.members.find(m=>m.email===
 document.body.addEventListener('click',e=>{const t=e.target;const c=s=>t.closest(s);let el;
  if(el=c('[data-close-modal]')){$(el.dataset.closeModal).classList.add('hidden');return}
  if(t.classList&&t.classList.contains('modal')){t.classList.add('hidden');return}
+ if(el=c('[data-close-stat]')){openStat=null;openStatLesson=null;renderDashboard();return}
+ if(el=c('[data-stat]')){openStat=openStat===el.dataset.stat?null:el.dataset.stat;openStatLesson=null;renderDashboard();if(openStat)setTimeout(()=>$('statDetail').scrollIntoView({behavior:'smooth',block:'nearest'}),30);return}
+ if(el=c('[data-dash-lesson]')){openStatLesson=openStatLesson===el.dataset.dashLesson?null:el.dataset.dashLesson;renderStatDetail();return}
  if(el=c('[data-goto]')){go(el.dataset.goto);return}
  if(el=c('[data-whatsapp-lesson]')){whatsappFor(el.dataset.whatsappLesson);return}
  if(el=c('[data-list-lesson]')){selectedLessonId=el.dataset.listLesson;renderAgenda();$('agendaList').scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -374,6 +387,7 @@ document.body.addEventListener('click',e=>{const t=e.target;const c=s=>t.closest
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)});
 $('monthCalendar').addEventListener('click',e=>onCalendar(e,'agenda'));
 $('meetingCalendar').addEventListener('click',e=>onCalendar(e,'reunioes'));
+document.querySelector('.stats').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-stat]')){e.preventDefault();e.target.click()}});
 ['monthCalendar','meetingCalendar'].forEach(id=>$(id).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-cal-day]')){e.preventDefault();e.target.click()}}));
 ['agendaList','meetingList'].forEach(id=>$(id).addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details[data-list-key]'))monthListOpen[d.dataset.listKey]=d.open},true));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal:not(.hidden)').forEach(m=>m.classList.add('hidden'))});
