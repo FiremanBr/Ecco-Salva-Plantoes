@@ -1,6 +1,7 @@
-// Cronograma de Aulas — convida um instrutor para acessar a plataforma.
-// Só administradores do cronograma podem chamar. Cria/atualiza o acesso (papel "instrutor")
-// e envia o e-mail de convite do Supabase Auth.
+// Cronograma de Aulas — acesso de pessoas à plataforma (só administradores podem chamar).
+// action "invite": garante o acesso no cronograma e envia o convite por e-mail.
+// action "link":   garante o acesso e devolve um link para criar/redefinir a senha (para enviar por WhatsApp).
+// action "status": informa se cada e-mail já tem conta, se confirmou e o último acesso.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -10,6 +11,7 @@ const cors = {
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+const validEmail = (e: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -23,24 +25,53 @@ Deno.serve(async (req) => {
     if (!token) return json({ error: "Sessão ausente." }, 401);
     const { data: who, error: whoErr } = await admin.auth.getUser(token);
     if (whoErr || !who?.user?.email) return json({ error: "Sessão inválida. Entre novamente." }, 401);
-    const callerEmail = who.user.email.toLowerCase();
-    const { data: caller } = await admin.from("cronograma_membros").select("papel,ativo").eq("email", callerEmail).maybeSingle();
-    if (!caller || !caller.ativo || caller.papel !== "admin") return json({ error: "Somente administradores podem dar acesso." }, 403);
+    const { data: caller } = await admin.from("cronograma_membros").select("papel,ativo").eq("email", who.user.email.toLowerCase()).maybeSingle();
+    if (!caller || !caller.ativo || caller.papel !== "admin") return json({ error: "Somente administradores podem fazer isso." }, 403);
 
     const body = await req.json().catch(() => ({}));
+    const action = String(body.action || "invite");
+
+    // Lista de usuários do Auth (projeto pequeno: até 1000)
+    const listUsers = async () => {
+      const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      if (error) throw error;
+      return data.users;
+    };
+
+    if (action === "status") {
+      const emails: string[] = (Array.isArray(body.emails) ? body.emails : []).map((e: string) => String(e).toLowerCase());
+      const users = await listUsers();
+      const out: Record<string, unknown> = {};
+      for (const e of emails) {
+        const u = users.find((x) => (x.email || "").toLowerCase() === e);
+        out[e] = u ? { conta: true, confirmado: !!u.email_confirmed_at, ultimo_login: u.last_sign_in_at || null } : { conta: false };
+      }
+      return json({ status: out });
+    }
+
     const email = String(body.email || "").trim().toLowerCase();
     const nome = String(body.nome || "").trim();
     const redirectTo = String(body.redirectTo || "");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "E-mail inválido." }, 400);
+    if (!validEmail(email)) return json({ error: "E-mail inválido." }, 400);
+    const opts: Record<string, unknown> = /^https:\/\//.test(redirectTo) ? { redirectTo } : {};
 
-    // Acesso no cronograma: não rebaixa quem já é admin/equipe
-    const { data: existing } = await admin.from("cronograma_membros").select("papel").eq("email", email).maybeSingle();
-    const papel = existing && existing.papel !== "instrutor" ? existing.papel : "instrutor";
-    const up = await admin.from("cronograma_membros").upsert({ email, nome: nome || email, papel, ativo: true }, { onConflict: "email" });
+    // Acesso no cronograma: não rebaixa quem já é admin/equipe; novos entram como "papelPadrao" (instrutor)
+    const { data: existing } = await admin.from("cronograma_membros").select("papel,nome").eq("email", email).maybeSingle();
+    const papelPadrao = ["admin", "equipe", "instrutor"].includes(body.papel) ? body.papel : "instrutor";
+    const papel = existing ? existing.papel : papelPadrao;
+    const up = await admin.from("cronograma_membros").upsert({ email, nome: nome || existing?.nome || email, papel, ativo: true }, { onConflict: "email" });
     if (up.error) return json({ error: up.error.message }, 400);
 
-    const opts: Record<string, unknown> = {};
-    if (/^https:\/\//.test(redirectTo)) opts.redirectTo = redirectTo;
+    if (action === "link") {
+      const users = await listUsers();
+      const u = users.find((x) => (x.email || "").toLowerCase() === email);
+      const type = u ? "recovery" : "invite";
+      const { data, error } = await admin.auth.admin.generateLink({ type, email, options: opts } as never);
+      if (error) return json({ error: error.message }, 400);
+      return json({ status: type === "invite" ? "new" : "existing", link: (data as { properties?: { action_link?: string } })?.properties?.action_link, papel });
+    }
+
+    // action "invite" (e-mail)
     const inv = await admin.auth.admin.inviteUserByEmail(email, opts);
     if (inv.error) {
       if (/already|registered|exists/i.test(inv.error.message)) return json({ status: "existing", papel });
