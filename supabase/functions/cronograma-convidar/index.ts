@@ -25,8 +25,12 @@ Deno.serve(async (req) => {
     if (!token) return json({ error: "Sessão ausente." }, 401);
     const { data: who, error: whoErr } = await admin.auth.getUser(token);
     if (whoErr || !who?.user?.email) return json({ error: "Sessão inválida. Entre novamente." }, 401);
-    const { data: caller } = await admin.from("cronograma_membros").select("papel,ativo").eq("email", who.user.email.toLowerCase()).maybeSingle();
-    if (!caller || !caller.ativo || caller.papel !== "admin") return json({ error: "Somente administradores podem fazer isso." }, 403);
+    // Confere se quem chamou é administrador usando a própria sessão dele (mesmas regras da plataforma)
+    const pub = req.headers.get("apikey") || Deno.env.get("SUPABASE_ANON_KEY") || "";
+    const userDb = createClient(url, pub, { auth: { persistSession: false }, global: { headers: { Authorization: "Bearer " + token } } });
+    const { data: isAdmin, error: admErr } = await userDb.rpc("cronograma_is_admin");
+    if (admErr) console.error("is_admin", admErr.message);
+    if (isAdmin !== true) return json({ error: "Somente administradores podem fazer isso." }, 403);
 
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "invite");
@@ -34,7 +38,7 @@ Deno.serve(async (req) => {
     // Lista de usuários do Auth (projeto pequeno: até 1000)
     const listUsers = async () => {
       const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      if (error) throw error;
+      if (error) { console.error("listUsers", error.message); throw error; }
       return data.users;
     };
 
@@ -56,10 +60,10 @@ Deno.serve(async (req) => {
     const opts: Record<string, unknown> = /^https:\/\//.test(redirectTo) ? { redirectTo } : {};
 
     // Acesso no cronograma: não rebaixa quem já é admin/equipe; novos entram como "papelPadrao" (instrutor)
-    const { data: existing } = await admin.from("cronograma_membros").select("papel,nome").eq("email", email).maybeSingle();
+    const { data: existing } = await userDb.from("cronograma_membros").select("papel,nome").eq("email", email).maybeSingle();
     const papelPadrao = ["admin", "equipe", "instrutor"].includes(body.papel) ? body.papel : "instrutor";
     const papel = existing ? existing.papel : papelPadrao;
-    const up = await admin.from("cronograma_membros").upsert({ email, nome: nome || existing?.nome || email, papel, ativo: true }, { onConflict: "email" });
+    const up = await userDb.from("cronograma_membros").upsert({ email, nome: nome || existing?.nome || email, papel, ativo: true }, { onConflict: "email" });
     if (up.error) return json({ error: up.error.message }, 400);
 
     if (action === "link") {
