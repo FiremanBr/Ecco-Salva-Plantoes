@@ -72,7 +72,20 @@ Deno.serve(async (req) => {
       const type = u ? "recovery" : "invite";
       const { data, error } = await admin.auth.admin.generateLink({ type, email, options: opts } as never);
       if (error) return json({ error: error.message }, 400);
-      return json({ status: type === "invite" ? "new" : "existing", link: (data as { properties?: { action_link?: string } })?.properties?.action_link, papel });
+      const props = (data as { properties?: { action_link?: string; hashed_token?: string } })?.properties || {};
+      // Link direto para a tela "Crie sua senha" do cronograma: o código só é usado quando a pessoa salva a senha
+      // (pré-visualização do WhatsApp não gasta o link e não depende do redirecionamento do Supabase).
+      let link = props.action_link || "";
+      if (props.hashed_token && /^https:\/\//.test(redirectTo)) {
+        const u = new URL(redirectTo);
+        u.search = "";
+        u.hash = "";
+        u.searchParams.set("acesso", type);
+        u.searchParams.set("token_hash", props.hashed_token);
+        u.searchParams.set("email", email);
+        link = u.toString();
+      }
+      return json({ status: type === "invite" ? "new" : "existing", link, papel });
     }
 
     // action "invite" (e-mail)
