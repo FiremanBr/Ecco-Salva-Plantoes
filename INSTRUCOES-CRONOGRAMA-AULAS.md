@@ -56,3 +56,8 @@ Execute também `supabase-cronograma-aulas-v2.sql` (já aplicado no projeto atua
 - impede ficar sem administrador ativo;
 - mostra para a Equipe apenas o próprio cadastro de acesso;
 - ativa a atualização em tempo real entre aparelhos.
+
+## Atualização v3 (02/12/2026)
+
+`supabase-cronograma-aulas-v3.sql` (já aplicado): locais por município, meta total do município, matérias de cada instrutor, valor da aula, controle de pagamento (pago/em aberto, só administrador altera) e valor padrão por aula (`cronograma_config`).
+Agendamento numa janela única com cadastro rápido (＋) de município, instrutor, meta do instrutor, local, matéria e conteúdo. Aba Pagamentos com resumo mensal por instrutor.
