@@ -108,7 +108,7 @@
  <div class="panel">
   <div class="section-title"><div><h2>Mensagem para copiar</h2><div class="note">Revise o texto. Abra direto no WhatsApp ou copie e cole na conversa.</div></div><button class="secondary" type="button" data-close-modal="whatsappCopyModal">Fechar</button></div>
   <textarea id="whatsappCopyText" rows="10" style="min-height:220px"></textarea>
-  <div class="actions"><a id="openWhatsAppLink" class="primary btnlink hidden" target="_blank" rel="noopener">Abrir no WhatsApp</a><button id="copyWhatsAppText" class="secondary" type="button">Copiar mensagem</button></div>
+  <div class="actions"><a id="openWhatsAppLink" class="primary btnlink hidden">Abrir no WhatsApp</a><a id="openWhatsAppWeb" class="secondary btnlink hidden" rel="noopener">WhatsApp Web</a><button id="copyWhatsAppText" class="secondary" type="button">Copiar mensagem</button></div>
   <p id="whatsappCopyStatus" class="note" role="status"></p>
  </div>
 </div>
@@ -164,7 +164,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 const SUPABASE_URL="https://scmcwtutmrgtvfqjepuv.supabase.co";
-const APP_VERSION='2026-12-03g';
+const APP_VERSION='2026-12-03h';
 (async()=>{try{const r=await fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION&&!sessionStorage.getItem('reloaded_'+m[1])){sessionStorage.setItem('reloaded_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(_){}})();
 const SUPABASE_KEY="sb_publishable_hY9zdmh_439L9FDsfsJCwA_AKy4TcFs";
 const AUTH_CALLBACK_PARAMS=new URLSearchParams(location.hash.replace(/^#/,''));
@@ -404,9 +404,17 @@ async function showApp(){try{user=(await sb.auth.getUser()).data.user;if(!user)t
 $('logoutBtn').onclick=async()=>{stopRealtime();await sb.auth.signOut();user=null;role='equipe';$('userLabel').textContent='';$('appView').classList.add('hidden');$('mobilebar').classList.add('hidden');$('loginView').classList.remove('hidden');$('logoutBtn').classList.add('hidden')};
 
 // ---------- WhatsApp ----------
-function openEccoWhatsApp(text,number){const modal=$('whatsappCopyModal'),area=$('whatsappCopyText'),link=$('openWhatsAppLink');area.value=text;modal.classList.remove('hidden');
- if(number){link.href='https://wa.me/'+number+'?text='+encodeURIComponent(text);link.classList.remove('hidden');$('whatsappCopyStatus').textContent=''}else{link.classList.add('hidden');$('whatsappCopyStatus').textContent='Telefone do profissional ausente ou inválido: cadastre o telefone com DDD em Profissionais para abrir a conversa direto. Por enquanto, copie a mensagem.'}
- area.focus();area.select()}
+let waNumber='';
+const isPhone=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+function setWaLinks(){const text=$('whatsappCopyText').value,enc=encodeURIComponent(text),app=$('openWhatsAppLink'),web=$('openWhatsAppWeb');
+ if(!waNumber){app.classList.add('hidden');web.classList.add('hidden');return}
+ if(isPhone()){app.href='https://wa.me/'+waNumber+'?text='+enc;app.removeAttribute('target');web.classList.add('hidden')}
+ else{app.href='whatsapp://send?phone='+waNumber+'&text='+enc;app.removeAttribute('target');web.href='https://web.whatsapp.com/send?phone='+waNumber+'&text='+enc;web.target='whatsapp_web';web.classList.remove('hidden')}
+ app.classList.remove('hidden')}
+function openEccoWhatsApp(text,number){const modal=$('whatsappCopyModal'),area=$('whatsappCopyText');area.value=text;waNumber=number||'';modal.classList.remove('hidden');setWaLinks();
+ $('whatsappCopyStatus').textContent=number?(isPhone()?'':'“Abrir no WhatsApp” abre o aplicativo do WhatsApp para computador já na conversa, com a mensagem escrita — é só apertar Enviar. Se o aplicativo não estiver instalado, use “WhatsApp Web”.'):'Telefone do instrutor ausente ou inválido: cadastre o WhatsApp com DDD no cadastro do instrutor. Por enquanto, copie a mensagem.';
+ area.focus()}
+$('whatsappCopyText').addEventListener('input',setWaLinks);
 function whatsappFor(id){const l=db.lessons.find(x=>x.id===id),p=l&&db.professionals.find(x=>x.id===l.profissional_id);if(!l||!p){msg('Aula ou profissional não encontrado.','bad');return}
  const phone=String(p.telefone||'').replace(/\D/g,''),number=phone.length>=10?(phone.startsWith('55')&&phone.length>=12?phone:'55'+phone):'';
  const contents=db.lessonContents.filter(x=>x.aula_id===l.id).map(x=>x.titulo_snapshot);
