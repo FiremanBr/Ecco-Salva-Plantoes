@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12352b"><title>Cronograma de Aulas</title>
+<style>
+:root{--green:#176344;--dark:#12352b;--bg:#f3f6f4;--line:#dce5df;--text:#18231f;--muted:#65736c;--red:#a5271d;--amber:#805b00;--purple:#6b3fa0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--dark);color:#fff;padding:12px max(14px,calc((100vw - 1100px)/2));display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:1.15rem;margin:0;white-space:nowrap}header .grow{flex:1}
+.topnav{display:flex;gap:4px}.topnav button{background:transparent;color:#cfe3d8;padding:9px 13px;border-radius:9px;font-weight:700}.topnav button.active{background:#ffffff22;color:#fff}
+.who{font-size:.8rem;color:#cfe3d8}
+main{max-width:1100px;margin:auto;padding:14px 12px 96px}
+h2{font-size:1.1rem;margin:0}h3{font-size:1rem;margin:0}
+button{border:0;border-radius:9px;padding:9px 12px;font:inherit;font-weight:650;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:var(--green);color:#fff}.secondary{background:#e8efeb;color:#173d2e}.danger{background:#fff0ef;color:var(--red)}.ghost{background:transparent;color:var(--green);padding:6px 8px}
+.sm{padding:6px 9px;font-size:.84rem}.link{background:none;color:var(--green);padding:4px 0;font-weight:700}
+input,select,textarea{width:100%;min-height:40px;padding:8px 10px;border:1px solid #cbd7cf;border-radius:9px;background:#fff;color:var(--text);font:inherit}textarea{min-height:70px;resize:vertical}
+label{font-size:.8rem;font-weight:700;display:block;margin-bottom:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.grow{flex:1}
+.muted{color:var(--muted)}.mini{font-size:.82rem}.hidden{display:none!important}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;background:#e8efeb;color:#365347;font-size:.72rem;font-weight:750;white-space:nowrap}
+.b-green{background:#d1e7dd;color:#0f5132}.b-amber{background:#fff3cd;color:#664d03}.b-red{background:#f8d7da;color:#842029}.b-gray{background:#e2e8f0;color:#334155}.b-blue{background:#dbeafe;color:#1e40af}.b-purple{background:#ede4f7;color:var(--purple)}
+.progress{height:7px;border-radius:9px;background:#e8efeb;overflow:hidden;margin:9px 0 4px}.progress div{height:100%;background:#27835c}
+.notice{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:40;max-width:min(560px,92vw);padding:11px 14px;border-radius:11px;background:#1f2f28;color:#fff;box-shadow:0 8px 30px #0004;display:flex;gap:12px;align-items:center}
+.notice.bad{background:#842029}.notice button{background:#ffffff26;color:#fff;padding:6px 10px}
+.alert{border-color:#e0bd38;background:#fffdf3}
+/* município */
+.city h3{font-size:1.08rem}.irow{border-top:1px solid #edf1ee;padding:10px 0}.irow:first-of-type{border-top:0}
+.iinfo .mini{margin-top:3px}.iact{display:flex;gap:6px;flex-wrap:wrap}
+.lessons{margin:8px 0 2px;padding:6px 10px;background:#f7faf8;border-radius:10px}
+.lline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid #e9efeb}.lline:first-child{border-top:0}
+.lact{display:flex;gap:4px;flex-wrap:wrap}.lact button{padding:6px 9px;font-size:.82rem}
+.locs{font-size:.84rem;margin-top:6px}
+/* modais */
+.modal{position:fixed;inset:0;background:#0008;z-index:30;padding:16px;overflow:auto}.modal>.card{max-width:640px;margin:5vh auto;box-shadow:0 12px 40px #0003}
+.modal .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.f{margin-bottom:10px}.sub{margin:14px 0 6px;font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.cfrow{border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px;background:#fbfdfc}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#d1e7dd;color:#0f5132;font-size:.82rem;font-weight:650;border:0}
+.chip.sug{background:#fff;border:1px dashed #9fc5b1;color:var(--green)}.chip .x{cursor:pointer;font-weight:900;opacity:.7}
+.hint{padding:9px 11px;border-radius:9px;background:#eef5f1;color:#173d2e;font-size:.88rem}.hint.warn{background:#fff3cd;color:#664d03}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+/* agenda */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}
+.dh{text-align:center;font-size:.72rem;color:var(--muted);padding:3px 0}
+.dc{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:80px;padding:4px;min-width:0;cursor:pointer}.dc:hover{border-color:var(--green)}.dc.today{border:2px solid var(--green)}.dc.sel{background:#fffdf3;border-color:#e0bd38}
+.dn{font-size:.75rem;font-weight:750}.ev{display:block;font-size:.64rem;line-height:1.25;border-radius:5px;padding:2px 3px;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ev.future{background:#d1e7dd;color:#0f5132}.ev.soon{background:#fff3b0;color:#795900}.ev.past{background:#dbeafe;color:#1e40af}.ev.completed{background:#f8d7da;color:#842029}.ev.cancelled{background:#eceff3;color:#8a94a3;text-decoration:line-through}.ev.meet{background:#ede4f7;color:var(--purple)}
+.more{font-size:.66rem;color:var(--green);font-weight:700}
+.seg{display:inline-flex;background:#e8efeb;border-radius:10px;padding:3px}.seg button{background:transparent;padding:6px 11px;font-size:.85rem}.seg button.on{background:#fff;color:var(--green);box-shadow:0 1px 3px #0002}
+/* pagamentos */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.stat{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff}.stat span{font-size:.75rem;color:var(--muted)}.stat b{display:block;font-size:1.2rem;margin-top:3px}
+.payrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #edf1ee}.payrow input{width:auto;min-height:auto}
+.paysum{display:flex;gap:16px;text-align:right}.paysum div{font-size:.75rem;color:var(--muted)}.paysum b{display:block;font-size:1rem;color:var(--text)}
+.check{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;margin:0}.check input{width:auto;min-height:auto}
+.listrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #edf1ee;flex-wrap:wrap}
+.login{max-width:420px;margin:8vh auto}
+.bottombar{display:none}
+@media(max-width:760px){
+ header{padding:10px 12px}.topnav{display:none}main{padding:10px 9px 96px}
+ .bottombar{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--dark);z-index:20;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .bottombar button{flex:1;background:none;color:#cfe3d8;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:.68rem;padding:6px 2px}.bottombar button b{font-size:1.15rem}.bottombar button.active{background:#ffffff22;color:#fff}
+ .g2,.g3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}
+ .dc{min-height:52px;padding:3px}.ev{font-size:0;width:8px;height:8px;padding:0;border-radius:50%;display:inline-block;margin:2px 2px 0 0}
+ .ev.future{background:#2f8f5e}.ev.soon{background:#e0a800}.ev.past{background:#3b82f6}.ev.completed{background:#dc5b69}.ev.cancelled{background:#c3c8d0}.ev.meet{background:#8b5cc4}
+ .payrow{grid-template-columns:1fr auto}.paysum{text-align:left}.who{display:none}
+}
+</style>
+</head>
+<body>
+<header><h1>📅 Cronograma de Aulas</h1>
+ <nav class="topnav hidden" id="topnav"><button data-tab="municipios" class="active">📍 Municípios</button><button data-tab="agenda">📅 Agenda</button><button data-tab="pagamentos" data-admin>💰 Pagamentos</button><button data-tab="config" data-admin>⚙ Configurações</button></nav>
+ <span class="grow"></span><span class="who" id="userLabel"></span><button id="logoutBtn" class="secondary sm hidden">Sair</button>
+</header>
+
+<section id="loginView" class="login"><div class="card"><h2>Acessar a plataforma</h2><p class="muted mini">Entre com a conta autorizada pelo administrador.</p>
+ <form id="loginForm"><div class="f"><label>E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="f"><label>Senha</label><input id="password" type="password" autocomplete="current-password" required></div>
+ <div class="actions"><button class="primary grow" type="submit">Entrar</button><button class="secondary" id="resetPassword" type="button">Criar / recuperar senha</button></div></form><p id="loginMessage" class="mini muted" role="status"></p></div></section>
+<section id="passwordSetupView" class="login hidden"><div class="card"><h2>Defina sua senha</h2><p class="muted mini">Crie uma senha pessoal para concluir o primeiro acesso.</p>
+ <form id="passwordSetupForm"><div class="f"><label>Nova senha</label><input id="newAccountPassword" type="password" autocomplete="new-password" minlength="6" required></div><div class="f"><label>Confirme a senha</label><input id="confirmAccountPassword" type="password" autocomplete="new-password" minlength="6" required></div><button class="primary" type="submit">Salvar senha e acessar</button></form><p id="passwordSetupMessage" class="mini muted" role="status"></p></div></section>
+
+<main id="appView" class="hidden">
+ <section id="tab-municipios" class="tab">
+  <div class="row between" style="margin-bottom:10px"><div><h2>Municípios</h2><div class="muted mini">Cada município com seus instrutores, aulas e locais.</div></div><button class="primary" type="button" data-city-new data-admin>＋ Novo município</button></div>
+  <div id="homeAlerts"></div>
+  <div id="cityCards"></div>
+ </section>
+ <section id="tab-agenda" class="tab hidden">
+  <div class="row between" style="margin-bottom:6px"><h2>Agenda</h2><div class="row"><button class="secondary sm" type="button" data-pick-lesson>＋ Aula</button><button class="secondary sm" type="button" data-meet-new>＋ Reunião</button></div></div>
+  <div class="card"><div class="row"><input id="agMonth" type="month" style="max-width:190px"><div class="seg" id="agType"><button data-v="all" class="on">Tudo</button><button data-v="aulas">Aulas</button><button data-v="reunioes">Reuniões</button></div><select id="agCity" style="max-width:220px"></select></div>
+   <div id="agCal" class="cal"></div><div id="agDay"></div></div>
+ </section>
+ <section id="tab-pagamentos" class="tab hidden">
+  <h2 style="margin-bottom:8px">Pagamentos dos instrutores</h2>
+  <div class="card"><div class="row"><input id="payMonth" type="month" style="max-width:190px"><select id="payFilter" style="max-width:220px"><option value="">Todas as aulas dadas</option><option value="aberto">Só em aberto</option><option value="pago">Só pagas</option></select></div><div id="payTotals" class="stats"></div></div>
+  <div id="payList"></div>
+ </section>
+ <section id="tab-config" class="tab hidden">
+  <h2 style="margin-bottom:8px">Configurações</h2>
+  <div class="card"><h3>Valor padrão por aula</h3><p class="muted mini">Vem preenchido em cada aula nova (dá para mudar na aula).</p><div class="row"><input id="defaultValor" type="number" min="0" step="0.01" inputmode="decimal" style="max-width:180px"><button class="primary" type="button" id="saveDefaultValor">Salvar</button></div></div>
+  <div class="card"><div class="row between"><h3>Instrutores</h3><button class="secondary sm" type="button" data-prof-new>＋ Novo instrutor</button></div><div id="cfgProfs"></div></div>
+  <div class="card"><div class="row between"><h3>Matérias e assuntos</h3><button class="secondary sm" type="button" data-mat-new>＋ Nova matéria</button></div><div id="cfgMats"></div></div>
+  <div class="card"><div class="row between"><h3>Equipe e acessos</h3><button class="secondary sm" type="button" data-member-new>＋ Autorizar pessoa</button></div><p class="muted mini">Quem pode entrar no sistema. A pessoa também precisa ter conta de login no Supabase.</p><div id="cfgMembers"></div></div>
+  <p class="mini muted">Versão anterior da plataforma: <a href="cronograma-aulas.html">cronograma-aulas.html</a></p>
+ </section>
+</main>
+
+<nav class="bottombar hidden" id="bottombar"><button data-tab="municipios" class="active"><b>📍</b>Municípios</button><button data-tab="agenda"><b>📅</b>Agenda</button><button data-tab="pagamentos" data-admin><b>💰</b>Pagamentos</button><button data-tab="config" data-admin><b>⚙</b>Ajustes</button></nav>
+
+<!-- Município + instrutores + locais -->
+<div id="cityModal" class="modal hidden"><div class="card">
+ <div class="head"><div><h2 id="cfTitle">Novo município</h2><div class="muted mini">Tudo do município num lugar só: total de aulas, locais e instrutores.</div></div><button class="secondary sm" type="button" data-close>Fechar</button></div>
+ <form id="cityForm">
+  <div class="g2"><div class="f"><label>Nome do município</label><input id="cfName" required></div><div class="f"><label>Total de aulas do município</label><input id="cfTotal" type="number" min="0" step="1" placeholder="Ex.: 30"></div></div>
+  <div class="sub">Locais das aulas</div><div id="cfLocais"></div><button class="link" type="button" data-cf-add-local>＋ Local</button>
+  <div class="sub">Instrutores</div><div id="cfInstr"></div><button class="link" type="button" data-cf-add-instr>＋ Instrutor</button>
+  <div id="cfSum" class="hint" style="margin-top:10px"></div>
+  <div class="actions"><button class="primary" type="submit">Salvar</button><button class="secondary" type="button" data-close>Cancelar</button><span class="grow"></span><button class="danger sm hidden" type="button" id="cfToggle"></button></div>
+ </form>
+</div></div>
+
+<!-- Agendar aula(s) -->
+<div id="schedModal" class="modal hidden"><div class="card">
+ <div class="head"><div><h2 id="sdTitle">Agendar aula</h2><div class="muted mini" id="sdWho"></div></div><button class="secondary sm" type="button" data-close>Fechar</button></div>
+ <form id="schedForm">
+  <div class="f" id="sdDatesBox"><label>Datas</label><div class="row"><input id="sdDate" type="date" style="max-width:200px"><button class="secondary sm" type="button" id="sdAddDate">＋ Adicionar data</button></div><div class="chips" id="sdDates"></div></div>
+  <div class="g2"><div class="f"><label>Início</label><input id="sdStart" type="time" required></div><div class="f"><label>Término</label><input id="sdEnd" type="time" required></div></div>
+  <div class="f"><label>Local</label><select id="sdLocal"></select><div id="sdNewLocal" class="g2 hidden" style="margin-top:6px"><input id="sdLocalName" placeholder="Nome do local"><input id="sdLocalAddr" placeholder="Endereço"></div></div>
+  <div class="f"><label>Assuntos desta aula</label><div class="chips" id="sdAssuntos"></div></div>
+  <div class="g2"><div class="f" id="sdValorBox"><label>Valor da aula (R$)</label><input id="sdValor" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="f"><label>Observações</label><input id="sdNotes" placeholder="Opcional"></div></div>
+  <div id="sdHint" class="hint"></div>
+  <div class="actions"><button class="primary" type="submit" id="sdSave">Agendar</button><button class="primary" type="submit" id="sdSaveWa">Agendar e avisar no WhatsApp</button><button class="secondary" type="button" data-close>Cancelar</button><span class="grow"></span><button class="danger sm hidden" type="button" id="sdDelete">Excluir aula</button></div>
+ </form>
+</div></div>
+
+<!-- Escolher instrutor para aula (pela Agenda) -->
+<div id="pickModal" class="modal hidden"><div class="card"><div class="head"><div><h2>Nova aula</h2><div class="muted mini" id="pickInfo">Escolha o município e o instrutor.</div></div><button class="secondary sm" type="button" data-close>Fechar</button></div><div id="pickList"></div></div></div>
+
+<!-- Reunião -->
+<div id="meetModal" class="modal hidden"><div class="card"><div class="head"><h2 id="mtTitle">Nova reunião</h2><button class="secondary sm" type="button" data-close>Fechar</button></div>
+ <form id="meetForm"><div class="f"><label>Assunto</label><input id="mtName" required placeholder="Ex.: Reunião de planejamento"></div>
+  <div class="g3"><div class="f"><label>Data</label><input id="mtDate" type="date" required></div><div class="f"><label>Início</label><input id="mtStart" type="time" required></div><div class="f"><label>Término</label><input id="mtEnd" type="time" required></div></div>
+  <div class="g2"><div class="f"><label>Participantes</label><input id="mtPeople"></div><div class="f"><label>Local / link</label><input id="mtPlace"></div></div>
+  <div class="f"><label>Observações</label><textarea id="mtNotes"></textarea></div>
+  <div class="actions"><button class="primary" type="submit">Salvar reunião</button><button class="secondary" type="button" data-close>Cancelar</button><span class="grow"></span><button class="danger sm hidden" type="button" id="mtDelete">Excluir</button></div></form></div></div>
+
+<!-- Formulário genérico -->
+<div id="genModal" class="modal hidden"><div class="card"><div class="head"><h2 id="genTitle"></h2><button class="secondary sm" type="button" data-close>Fechar</button></div><form id="genForm"><div id="genFields"></div><div class="actions"><button class="primary" type="submit" id="genSave">Salvar</button><button class="secondary" type="button" data-close>Cancelar</button></div></form></div></div>
+
+<!-- WhatsApp -->
+<div id="waModal" class="modal hidden"><div class="card"><div class="head"><div><h2>Mensagem para o instrutor</h2><div class="muted mini">Revise e envie.</div></div><button class="secondary sm" type="button" data-close>Fechar</button></div>
+ <textarea id="waText" rows="12" style="min-height:240px"></textarea><p id="waStatus" class="mini muted"></p>
+ <div class="actions"><a id="waLink" class="primary" style="text-decoration:none;padding:9px 12px;border-radius:9px;font-weight:650" target="_blank" rel="noopener">Abrir no WhatsApp</a><button class="secondary" type="button" id="waCopy">Copiar mensagem</button></div></div></div>
+
+<datalist id="dlMaterias"></datalist>
+<div id="notice" class="notice hidden" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
+<script>
+const SUPABASE_URL="https://scmcwtutmrgtvfqjepuv.supabase.co";
+const SUPABASE_KEY="sb_publishable_hY9zdmh_439L9FDsfsJCwA_AKy4TcFs";
+const AUTH_CALLBACK_PARAMS=new URLSearchParams(location.hash.replace(/^#/,''));
+const AUTH_QUERY_PARAMS=new URLSearchParams(location.search);
+const AUTH_CALLBACK_TYPE=AUTH_CALLBACK_PARAMS.get('type')||AUTH_QUERY_PARAMS.get('type')||(AUTH_QUERY_PARAMS.has('code')?'pkce':'');
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const TABLES=['cronograma_membros','cronograma_municipios','cronograma_profissionais','cronograma_metas','cronograma_materias','cronograma_conteudos','cronograma_aulas','cronograma_aula_conteudos','cronograma_reunioes','cronograma_locais','cronograma_profissional_materias','cronograma_config'];
+const DAY_MS=86400000,DOW=['dom','seg','ter','qua','qui','sex','sáb'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const br=d=>String(d||'').split('-').reverse().join('/');
+const brd=d=>{const [y,m,dd]=d.split('-').map(Number);return br(d).slice(0,5)+' ('+DOW[new Date(y,m-1,dd).getDay()]+')'};
+const hm=t=>String(t||'').slice(0,5);
+const overnight=(s,e)=>hm(e)<=hm(s);
+const timeRange=(s,e)=>hm(s)+'–'+hm(e)+(overnight(s,e)?' (+1 dia)':'');
+const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const low=s=>String(s||'').trim().toLowerCase();
+const isMobile=()=>matchMedia('(max-width:760px)').matches;
+function span(date,s,e){const a=new Date(date+'T'+hm(s)).getTime();let b=new Date(date+'T'+hm(e)).getTime();if(b<=a)b+=DAY_MS;return [a,b]}
+
+let user=null,role='equipe',db={};
+const S={tab:'municipios',open:{},agMonth:'',agType:'all',agCity:'',selDay:null};
+let rtChannel=null,rtTimer=null,loading=false,again=false;
+const myEmail=()=>low(user&&user.email);
+const isAdmin=()=>role==='admin';
+const nameOf=(list,id)=>{const x=(list||[]).find(y=>y.id===id);return x?(x.nome||x.titulo||'—'):'—'};
+const valorPadrao=()=>{const c=(db.config||[]).find(x=>x.chave==='valor_padrao_aula');return Number(c?c.valor:0)||0};
+
+// ---------- mensagens ----------
+let noticeTimer=null;
+function msg(text,type,undo){const el=$('notice');el.className='notice'+(type==='bad'?' bad':'');el.innerHTML='<span>'+esc(text)+'</span>'+(undo?'<button type="button" id="undoBtn">Desfazer</button>':'');el.classList.remove('hidden');if(undo)$('undoBtn').onclick=()=>{el.classList.add('hidden');undo()};clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.classList.add('hidden'),undo?8000:5000)}
+function ptError(m){m=String(m||'');const map=[[/Invalid login credentials/i,'E-mail ou senha incorretos.'],[/Email not confirmed/i,'E-mail ainda não confirmado. Abra o link enviado para o seu e-mail.'],[/rate limit|security purposes|too many/i,'Muitas tentativas. Aguarde um minuto e tente de novo.'],[/Password should be at least/i,'A senha deve ter pelo menos 6 caracteres.'],[/should be different from the old/i,'A nova senha deve ser diferente da anterior.'],[/Failed to fetch|NetworkError|Load failed/i,'Sem conexão com a internet.'],[/JWT expired|Auth session missing|session.*expired/i,'Sua sessão expirou. Entre novamente.'],[/link is invalid|has expired/i,'O link expirou ou é inválido. Solicite um novo.']];for(const [re,t] of map)if(re.test(m))return t;return m}
+async function runAction(fn,ok,undo){try{await fn();await loadAll();if(ok)msg(ok,'',undo);return true}catch(e){console.error(e);let m=e.message||'Ocorreu um erro.';
+ if(/CRONOGRAMA_META_ATINGIDA/.test(m))m='As aulas deste instrutor neste município já foram todas usadas. Aumente o número de aulas dele no município.';
+ else if(/CRONOGRAMA_SEM_META/.test(m))m='Este instrutor ainda não tem aulas definidas neste município.';
+ else if(/CRONOGRAMA_META_MUNICIPIO/.test(m))m='A soma das aulas dos instrutores passaria do total do município.';
+ else if(/CRONOGRAMA_ULTIMO_ADMIN/.test(m))m='É preciso manter pelo menos um administrador ativo.';
+ else if(e.code==='23P01'||/exclusion constraint|sobreposicao/i.test(m))m='Conflito de horário: este instrutor já tem aula nesse horário.';
+ else if(e.code==='23505')m='Já existe um cadastro com esse nome.';
+ else if(e.code==='23503')m='Não é possível excluir: há registros ligados a este item. Use desativar.';
+ else if(/row-level security|permission denied/i.test(m))m='Seu perfil não tem permissão para isso.';
+ else m=ptError(m);msg(m,'bad');return false}}
+async function q(p){const r=await p;if(r.error)throw r.error;return r.data}
+async function upd(table,id,vals){const d=await q(sb.from(table).update(vals).eq('id',id).select('id'));if(!d||!d.length)throw new Error('row-level security: nada alterado');return d}
+async function ins(table,vals){const d=await q(sb.from(table).insert(vals).select('*'));return Array.isArray(d)?d[0]:d}
+
+// ---------- dados ----------
+async function qt(t,o){const r=await sb.from(t).select('*').order(o,{ascending:true});if(r.error)throw r.error;return r.data||[]}
+async function qo(t,o){try{return await qt(t,o)}catch(e){console.warn(t,e);return []}}
+async function loadAll(){const [members,cities,profs,goals,materias,contents,lessons,lc,meetings,locais,pm,config]=await Promise.all([qt('cronograma_membros','email'),qt('cronograma_municipios','nome'),qt('cronograma_profissionais','nome'),qt('cronograma_metas','criado_em'),qt('cronograma_materias','nome'),qt('cronograma_conteudos','ordem'),qt('cronograma_aulas','data_aula'),qt('cronograma_aula_conteudos','criado_em'),qt('cronograma_reunioes','data_reuniao'),qo('cronograma_locais','nome'),qo('cronograma_profissional_materias','criado_em'),qo('cronograma_config','chave')]);
+ db={members,cities,profs,goals,materias,contents,lessons,lc,meetings,locais,pm,config};
+ const m=members.find(x=>x.email===myEmail());if(!m||!m.ativo)throw new Error('Seu e-mail ('+myEmail()+') não está autorizado. Peça ao administrador para liberar o acesso.');
+ let r=low(m.papel);const ac=await sb.rpc('cronograma_is_admin');if(!ac.error&&ac.data===true)r='admin';role=r==='admin'?'admin':'equipe';
+ applyRole();renderAll()}
+async function syncNow(){if(!user)return;if(loading){again=true;return}loading=true;try{await loadAll()}catch(e){console.error(e)}finally{loading=false;if(again){again=false;syncNow()}}}
+function scheduleSync(){clearTimeout(rtTimer);rtTimer=setTimeout(syncNow,600)}
+function startRealtime(){if(rtChannel)return;rtChannel=sb.channel('cronograma-novo');TABLES.forEach(t=>rtChannel.on('postgres_changes',{event:'*',schema:'public',table:t},scheduleSync));rtChannel.subscribe()}
+function stopRealtime(){if(rtChannel){try{sb.removeChannel(rtChannel)}catch(_){}rtChannel=null}}
+
+// ---------- regras ----------
+function lessonEnded(l){return span(l.data_aula,l.hora_inicio,l.hora_fim)[1]<Date.now()}
+function timing(l){if(l.status==='ministrada')return 'completed';if(l.status==='cancelada')return 'cancelled';const sp=span(l.data_aula,l.hora_inicio,l.hora_fim),st=sp[0]-Date.now();if(sp[1]<Date.now())return 'past';if(st<0)return 'soon';return st<=48*3600e3?'soon':'future'}
+function statusBadge(l){const t=timing(l);return {completed:'<span class="badge b-red">Dada</span>',cancelled:'<span class="badge b-gray">Cancelada</span>',past:'<span class="badge b-blue">Passou — marcar?</span>',soon:'<span class="badge b-amber">Em até 2 dias</span>',future:'<span class="badge b-green">Agendada</span>'}[t]}
+function canEditLesson(l){if(isAdmin())return true;if(low(l.criado_por)===myEmail())return true;const p=db.profs.find(x=>x.id===l.profissional_id);return !!(p&&low(p.email)===myEmail())}
+const lessonsOf=(pid,cid)=>db.lessons.filter(l=>l.profissional_id===pid&&l.municipio_id===cid);
+function goalStats(g){const ls=lessonsOf(g.profissional_id,g.municipio_id).filter(l=>l.status!=='cancelada');const used=ls.length;return {used,done:ls.filter(l=>l.status==='ministrada').length,scheduled:ls.filter(l=>l.status==='agendada').length,free:Math.max(0,g.total_aulas-used)}}
+function cityStats(cid){const c=db.cities.find(x=>x.id===cid);const distrib=db.goals.filter(g=>g.municipio_id===cid).reduce((a,g)=>a+Number(g.total_aulas||0),0);const ls=db.lessons.filter(l=>l.municipio_id===cid&&l.status!=='cancelada');return {meta:c&&c.meta_total!=null?Number(c.meta_total):null,distrib,used:ls.length,done:ls.filter(l=>l.status==='ministrada').length}}
+const contentTitles=ids=>(ids||[]).map(id=>{const c=db.contents.find(x=>x.id===id);return c?c.titulo:null}).filter(Boolean);
+const lessonContents=l=>db.lc.filter(x=>x.aula_id===l.id).map(x=>x.titulo_snapshot);
+const localOf=l=>l.local_id&&db.locais.find(x=>x.id===l.local_id);
+
+// ---------- navegação ----------
+function applyRole(){document.querySelectorAll('[data-admin]').forEach(el=>el.classList.toggle('hidden',!isAdmin()));$('userLabel').textContent=user.email+' · '+(isAdmin()?'Administrador':'Equipe');$('logoutBtn').classList.remove('hidden')}
+function go(tab){if(!$('tab-'+tab))tab='municipios';S.tab=tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!=='tab-'+tab));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));renderAll();window.scrollTo({top:0})}
+function renderAll(){if(!user)return;renderHome();renderAgenda();renderPayments();renderConfig();$('dlMaterias').innerHTML=db.materias.filter(m=>m.ativo).map(m=>'<option value="'+esc(m.nome)+'">').join('')}
+
+// ---------- tela Municípios ----------
+function lessonLine(l,who){const lo=localOf(l),cs=lessonContents(l),can=canEditLesson(l),t=timing(l);let a='';
+ if(l.status==='agendada'){a+='<button class="secondary" data-wa="'+l.id+'" title="Mensagem no WhatsApp">📲 Avisar</button>';if(can)a+='<button class="primary" data-done="'+l.id+'" title="Marcar como dada">✔ Dada</button><button class="secondary" data-edit-lesson="'+l.id+'">✏️</button><button class="danger" data-cancel="'+l.id+'" title="Cancelar aula">✖</button>'}
+ else if(l.status==='ministrada'&&isAdmin())a+='<button class="'+(l.pago?'secondary':'danger')+'" data-pay="'+l.id+'" title="Alternar pagamento">'+(l.pago?'💰 Pago':'💰 A pagar')+'</button><button class="secondary" data-undone="'+l.id+'" title="Voltar para agendada">↩</button>';
+ else if(l.status==='cancelada'&&isAdmin())a+='<button class="secondary" data-restore="'+l.id+'" title="Reativar">↩</button><button class="danger" data-del-lesson="'+l.id+'" title="Excluir">🗑</button>';
+ return '<div class="lline"><div><b>'+brd(l.data_aula)+' · '+timeRange(l.hora_inicio,l.hora_fim)+'</b> '+statusBadge(l)+(isAdmin()&&l.status!=='cancelada'?' <span class="mini muted">'+money(l.valor)+'</span>':'')
+  +(who?'<div class="mini">'+esc(nameOf(db.profs,l.profissional_id))+' · '+esc(nameOf(db.cities,l.municipio_id))+(l.materia_id?' · '+esc(nameOf(db.materias,l.materia_id)):'')+'</div>':'')
+  +((lo||cs.length)?'<div class="mini muted">'+(lo?'🏫 '+esc(lo.nome):'')+(lo&&cs.length?' · ':'')+(cs.length?esc(cs.join(', ')):'')+'</div>':'')+(l.observacoes?'<div class="mini muted">📝 '+esc(l.observacoes)+'</div>':'')+'</div><div class="lact">'+a+'</div></div>'}
+function renderHome(){const sch=db.lessons.filter(l=>l.status==='agendada');const pend=sch.filter(lessonEnded).sort(byTime),soon=sch.filter(l=>!lessonEnded(l)&&span(l.data_aula,l.hora_inicio,l.hora_fim)[0]-Date.now()<7*DAY_MS).sort(byTime);
+ const topay=db.lessons.filter(l=>l.status==='ministrada'&&!l.pago);let h='';
+ if(pend.length)h+='<div class="card alert"><b>⚠️ '+pend.length+' aula(s) já passaram e não foram marcadas como dadas</b>'+pend.map(l=>lessonLine(l,true)).join('')+'</div>';
+ if(soon.length)h+='<div class="card"><b>📅 Próximos 7 dias</b>'+soon.map(l=>lessonLine(l,true)).join('')+'</div>';
+ if(isAdmin()&&topay.length)h+='<div class="card row between"><span>💰 <b>'+money(topay.reduce((a,l)=>a+Number(l.valor||0),0))+'</b> a pagar aos instrutores ('+topay.length+' aula(s) dada(s))</span><button class="secondary sm" data-tab="pagamentos">Ver pagamentos</button></div>';
+ $('homeAlerts').innerHTML=h;
+ const act=db.cities.filter(c=>c.ativo),ina=db.cities.filter(c=>!c.ativo);
+ $('cityCards').innerHTML=(act.length?act.map(cityCard).join(''):'<div class="card muted">Nenhum município ainda. '+(isAdmin()?'Clique em “＋ Novo município” para começar.':'')+'</div>')
+  +(ina.length?'<details class="card"><summary class="muted">Municípios desativados ('+ina.length+')</summary>'+ina.map(cityCard).join('')+'</details>':'')}
+const byTime=(a,b)=>(a.data_aula+a.hora_inicio).localeCompare(b.data_aula+b.hora_inicio);
+function cityCard(c){const st=cityStats(c.id),gs=db.goals.filter(g=>g.municipio_id===c.id),locs=db.locais.filter(l=>l.municipio_id===c.id&&l.ativo);
+ const head=st.meta!=null?'<b>'+st.distrib+' de '+st.meta+'</b> aulas distribuídas · '+st.used+' agendadas/dadas · '+st.done+' dadas':'<span class="badge b-amber">Total de aulas não definido</span> · '+st.distrib+' distribuídas';
+ return '<div class="card city"><div class="row between"><div><h3>📍 '+esc(c.nome)+(c.ativo?'':' <span class="badge b-gray">desativado</span>')+'</h3><div class="mini muted" style="margin-top:2px">'+head+'</div></div>'+(isAdmin()?'<button class="secondary sm" data-city-edit="'+c.id+'">✏️ Editar município</button>':'')+'</div>'
+  +(st.meta?'<div class="progress"><div style="width:'+Math.min(100,st.distrib/st.meta*100)+'%"></div></div>':'')
+  +'<div class="locs muted">'+(locs.length?locs.map(l=>'🏫 <b>'+esc(l.nome)+'</b>'+(l.endereco?' — '+esc(l.endereco):'')).join(' · '):'🏫 Nenhum local cadastrado')+'</div>'
+  +'<div style="margin-top:6px">'+(gs.length?gs.map(instrRow).join(''):'<div class="muted mini" style="padding:8px 0">Nenhum instrutor neste município.'+(isAdmin()?' Use “✏️ Editar município” para adicionar.':'')+'</div>')+'</div></div>'}
+function instrRow(g){const p=db.profs.find(x=>x.id===g.profissional_id)||{},s=goalStats(g),open=!!S.open[g.id],ls=lessonsOf(g.profissional_id,g.municipio_id).sort(byTime),cts=contentTitles(g.conteudo_ids);
+ return '<div class="irow"><div class="row between"><div class="iinfo grow"><b>'+esc(p.nome||'—')+'</b> '+(p.area?'<span class="badge">'+esc(p.area)+'</span>':'')+(p.telefone?'':' <span class="badge b-amber">sem WhatsApp</span>')
+  +'<div class="mini">📘 '+(g.materia_id?'<b>'+esc(nameOf(db.materias,g.materia_id))+'</b>'+(cts.length?' — '+esc(cts.join(', ')):''):'<span class="muted">matéria não definida</span>')+'</div>'
+  +'<div class="mini muted">'+g.total_aulas+' aulas · '+s.scheduled+' agendada(s) · '+s.done+' dada(s) · <b>'+s.free+' livre(s)</b></div></div>'
+  +'<div class="iact">'+(s.free>0?'<button class="primary sm" data-sched="'+g.id+'">＋ Agendar</button>':'<span class="badge b-gray">sem aulas livres</span>')+(ls.length?'<button class="ghost sm" data-open="'+g.id+'">'+(open?'Ocultar':'Aulas ('+ls.length+')')+' '+(open?'▴':'▾')+'</button>':'')+'</div></div>'
+  +(open&&ls.length?'<div class="lessons">'+ls.map(l=>lessonLine(l,false)).join('')+'</div>':'')+'</div>'}
+
+// ---------- modal Município ----------
+let CF=null;
+function openCity(id){const c=id&&db.cities.find(x=>x.id===id);
+ CF={id:c?c.id:null,locais:c?db.locais.filter(l=>l.municipio_id===c.id&&l.ativo).map(l=>({id:l.id,nome:l.nome,endereco:l.endereco||''})):[],
+  instr:c?db.goals.filter(g=>g.municipio_id===c.id).map(g=>({goalId:g.id,profId:g.profissional_id,aulas:g.total_aulas,materia:g.materia_id?nameOf(db.materias,g.materia_id):'',assuntos:contentTitles(g.conteudo_ids)})):[],removed:[]};
+ if(!CF.locais.length)CF.locais.push({nome:'',endereco:''});if(!CF.instr.length)CF.instr.push(blankInstr());
+ $('cfTitle').textContent=c?'Editar '+c.nome:'Novo município';$('cfName').value=c?c.nome:'';$('cfTotal').value=c&&c.meta_total!=null?c.meta_total:'';
+ $('cfToggle').classList.toggle('hidden',!c);if(c)$('cfToggle').textContent=c.ativo?'Desativar município':'Reativar município';
+ renderCF();$('cityModal').classList.remove('hidden');setTimeout(()=>$('cfName').focus(),50)}
+const blankInstr=()=>({profId:'',aulas:'',materia:'',assuntos:[],newName:'',newArea:'',newPhone:''});
+function renderCF(){const profs=db.profs.filter(p=>p.ativo||CF.instr.some(i=>i.profId===p.id));
+ $('cfLocais').innerHTML=CF.locais.map((l,i)=>'<div class="g2" style="margin-bottom:6px"><input data-cf="locais.'+i+'.nome" value="'+esc(l.nome)+'" placeholder="Nome do local (ex.: Liga do Câncer)"><div class="row" style="flex-wrap:nowrap"><input data-cf="locais.'+i+'.endereco" value="'+esc(l.endereco)+'" placeholder="Endereço"><button class="ghost sm" type="button" data-cf-del-local="'+i+'" title="Remover">✖</button></div></div>').join('');
+ $('cfInstr').innerHTML=CF.instr.map((r,i)=>{const mat=db.materias.find(m=>low(m.nome)===low(r.materia)),sug=mat?db.contents.filter(c=>c.materia_id===mat.id&&c.ativo&&!r.assuntos.some(a=>low(a)===low(c.titulo))):[],g=r.goalId&&db.goals.find(x=>x.id===r.goalId),used=g?goalStats(g).used:0;
+  return '<div class="cfrow"><div class="g2"><div><label>Instrutor</label><select data-cf-prof="'+i+'"><option value="">— escolha —</option>'+profs.map(p=>'<option value="'+p.id+'"'+(r.profId===p.id?' selected':'')+'>'+esc(p.nome)+(p.area?' · '+esc(p.area):'')+'</option>').join('')+'<option value="__new"'+(r.profId==='__new'?' selected':'')+'>＋ Novo instrutor…</option></select></div><div><label>Aulas para ele neste município</label><input type="number" min="1" step="1" data-cf="instr.'+i+'.aulas" value="'+esc(r.aulas)+'" placeholder="Ex.: 5"></div></div>'
+  +(r.profId==='__new'?'<div class="g3" style="margin-top:8px"><input data-cf="instr.'+i+'.newName" value="'+esc(r.newName)+'" placeholder="Nome completo"><input data-cf="instr.'+i+'.newArea" value="'+esc(r.newArea)+'" placeholder="Profissão (ex.: Enfermeira)"><input data-cf="instr.'+i+'.newPhone" value="'+esc(r.newPhone)+'" inputmode="tel" placeholder="WhatsApp com DDD"></div>':'')
+  +'<div style="margin-top:8px"><label>Matéria</label><input list="dlMaterias" data-cf-mat="'+i+'" value="'+esc(r.materia)+'" placeholder="Escolha ou digite uma nova (ex.: Enfermagem)"></div>'
+  +'<div style="margin-top:8px"><label>Assuntos que vai ministrar</label><div class="chips">'+r.assuntos.map((a,k)=>'<span class="chip">'+esc(a)+'<span class="x" data-cf-del-ass="'+i+'.'+k+'">✖</span></span>').join('')+sug.map(c=>'<button type="button" class="chip sug" data-cf-add-sug="'+i+'" data-title="'+esc(c.titulo)+'">＋ '+esc(c.titulo)+'</button>').join('')+'</div><input data-cf-ass="'+i+'" placeholder="Digite um assunto e tecle Enter"></div>'
+  +'<div class="row between" style="margin-top:6px"><span class="mini muted">'+(used?used+' aula(s) já usadas':'')+'</span><button class="ghost sm" type="button" data-cf-del-instr="'+i+'">Remover instrutor</button></div></div>'}).join('');
+ cfSum()}
+function cfSum(){const tot=$('cfTotal').value===''?null:Number($('cfTotal').value),sum=CF.instr.reduce((a,r)=>a+(Number(r.aulas)||0),0);const el=$('cfSum');el.classList.toggle('warn',tot!=null&&sum>tot);el.textContent=tot==null?'Distribuídas entre os instrutores: '+sum+' aula(s). Defina o total do município para controlar o saldo.':(sum>tot?'⚠️ ':'')+'Distribuídas: '+sum+' de '+tot+' aulas · livres: '+(tot-sum)}
+function setPath(path,val){const [k,i,f]=path.split('.');CF[k][Number(i)][f]=val}
+async function saveCity(){const nome=$('cfName').value.trim(),tv=$('cfTotal').value,tot=tv===''?null:Number(tv);if(!nome){msg('Informe o nome do município.','bad');return}
+ const rows=CF.instr.filter(r=>r.profId||r.aulas||r.materia||r.assuntos.length);
+ for(const r of rows){if(!r.profId){msg('Escolha o instrutor em todas as linhas (ou remova a linha vazia).','bad');return}if(r.profId==='__new'&&!r.newName.trim()){msg('Informe o nome do novo instrutor.','bad');return}if(!Number.isInteger(Number(r.aulas))||Number(r.aulas)<1){msg('Informe quantas aulas cada instrutor terá.','bad');return}}
+ const ids=rows.filter(r=>r.profId!=='__new').map(r=>r.profId);if(new Set(ids).size!==ids.length){msg('O mesmo instrutor aparece duas vezes.','bad');return}
+ const sum=rows.reduce((a,r)=>a+Number(r.aulas),0);if(tot!=null&&sum>tot){msg('Os instrutores somam '+sum+' aulas, mais que o total do município ('+tot+').','bad');return}
+ for(const r of rows){if(r.goalId){const g=db.goals.find(x=>x.id===r.goalId);if(g&&Number(r.aulas)<goalStats(g).used&&Number(r.aulas)<g.total_aulas){msg(nameOf(db.profs,g.profissional_id)+' já tem '+goalStats(g).used+' aula(s) usadas; não dá para deixar menos que isso.','bad');return}}}
+ const keepGoals=rows.map(r=>r.goalId).filter(Boolean),removedGoals=CF.id?db.goals.filter(g=>g.municipio_id===CF.id&&!keepGoals.includes(g.id)):[];
+ for(const g of removedGoals){if(goalStats(g).used){msg(nameOf(db.profs,g.profissional_id)+' tem aulas agendadas/dadas aqui. Cancele ou exclua essas aulas antes de remover.','bad');return}}
+ const ok=await runAction(async()=>{const old=CF.id&&db.cities.find(x=>x.id===CF.id);let cid=CF.id;const raise=!old||old.meta_total==null||tot==null||tot>=old.meta_total;
+  if(!cid){cid=(await ins('cronograma_municipios',{nome,meta_total:tot})).id}else if(raise)await upd('cronograma_municipios',cid,{nome,meta_total:tot});
+  // locais
+  const keptLoc=[];for(const l of CF.locais){if(!l.nome.trim())continue;if(l.id){await upd('cronograma_locais',l.id,{nome:l.nome.trim(),endereco:l.endereco.trim()});keptLoc.push(l.id)}else keptLoc.push((await ins('cronograma_locais',{municipio_id:cid,nome:l.nome.trim(),endereco:l.endereco.trim()})).id)}
+  for(const l of db.locais.filter(x=>x.municipio_id===cid&&x.ativo&&!keptLoc.includes(x.id)))await upd('cronograma_locais',l.id,{ativo:false});
+  // instrutores: remover primeiro, depois diminuir, depois aumentar/inserir
+  for(const g of removedGoals)await q(sb.from('cronograma_metas').delete().eq('id',g.id));
+  const plan=[];for(const r of rows){let pid=r.profId;if(pid==='__new')pid=(await ins('cronograma_profissionais',{nome:r.newName.trim(),area:r.newArea.trim(),telefone:r.newPhone.trim(),email:''})).id;
+   let mid=null;if(r.materia.trim()){let m=db.materias.find(x=>low(x.nome)===low(r.materia));if(!m){m=await ins('cronograma_materias',{nome:r.materia.trim(),descricao:''});db.materias.push(m)}else if(!m.ativo)await upd('cronograma_materias',m.id,{ativo:true});mid=m.id;
+    if(!db.pm.some(x=>x.profissional_id===pid&&x.materia_id===mid)){await q(sb.from('cronograma_profissional_materias').insert({profissional_id:pid,materia_id:mid}));db.pm.push({profissional_id:pid,materia_id:mid})}}
+   const cids=[];if(mid){let ord=db.contents.filter(c=>c.materia_id===mid).reduce((a,c)=>Math.max(a,Number(c.ordem||0)),0);for(const a of r.assuntos){let c=db.contents.find(x=>x.materia_id===mid&&low(x.titulo)===low(a));if(!c){c=await ins('cronograma_conteudos',{materia_id:mid,titulo:a.trim(),descricao:'',ordem:++ord});db.contents.push(c)}else if(!c.ativo)await upd('cronograma_conteudos',c.id,{ativo:true});cids.push(c.id)}}
+   const g=r.goalId?db.goals.find(x=>x.id===r.goalId):db.goals.find(x=>x.profissional_id===pid&&x.municipio_id===cid);plan.push({g,vals:{profissional_id:pid,municipio_id:cid,total_aulas:Number(r.aulas),materia_id:mid,conteudo_ids:cids}})}
+  plan.sort((a,b)=>((a.g?a.vals.total_aulas-a.g.total_aulas:1e9))-((b.g?b.vals.total_aulas-b.g.total_aulas:1e9)));
+  for(const p of plan){if(p.g)await upd('cronograma_metas',p.g.id,p.vals);else await ins('cronograma_metas',{...p.vals,observacoes:''})}
+  if(CF.id&&!raise)await upd('cronograma_municipios',cid,{nome,meta_total:tot})},'Município salvo.');
+ if(ok)$('cityModal').classList.add('hidden')}
+
+// ---------- modal Agendar ----------
+let SD=null;
+function openSched(goalId,lessonId,presetDate){const l=lessonId&&db.lessons.find(x=>x.id===lessonId);const g=l?db.goals.find(x=>x.profissional_id===l.profissional_id&&x.municipio_id===l.municipio_id):db.goals.find(x=>x.id===goalId);
+ const pid=l?l.profissional_id:g.profissional_id,cid=l?l.municipio_id:g.municipio_id,mid=l?l.materia_id:(g&&g.materia_id);
+ SD={lessonId:l?l.id:null,pid,cid,mid,dates:presetDate?[presetDate]:[],assuntos:l?db.lc.filter(x=>x.aula_id===l.id&&x.conteudo_id).map(x=>x.conteudo_id):((g&&g.conteudo_ids)||[]).slice()};
+ const s=g?goalStats(g):{free:0};const free=l?null:s.free;SD.free=free;
+ $('sdTitle').textContent=l?'Editar aula':'Agendar aula';$('sdWho').innerHTML='<b>'+esc(nameOf(db.profs,pid))+'</b> · '+esc(nameOf(db.cities,cid))+(mid?' · '+esc(nameOf(db.materias,mid)):'')+(free!=null?' — <b>'+free+'</b> aula(s) livre(s)':'');
+ $('sdDatesBox').querySelector('label').textContent=l?'Data':'Datas (pode marcar várias)';$('sdAddDate').classList.toggle('hidden',!!l);$('sdDate').value=l?l.data_aula:(presetDate||'');
+ const last=lessonsOf(pid,cid).filter(x=>x.status!=='cancelada').sort(byTime).pop();
+ $('sdStart').value=l?hm(l.hora_inicio):(last?hm(last.hora_inicio):'');$('sdEnd').value=l?hm(l.hora_fim):(last?hm(last.hora_fim):'');
+ const locs=db.locais.filter(x=>x.municipio_id===cid&&(x.ativo||(l&&x.id===l.local_id)));const defLoc=l?l.local_id:(last&&last.local_id)||(locs[0]&&locs[0].id)||'';
+ $('sdLocal').innerHTML='<option value="">— sem local —</option>'+locs.map(x=>'<option value="'+x.id+'">'+esc(x.nome)+(x.endereco?' — '+esc(x.endereco):'')+'</option>').join('')+(isAdmin()?'<option value="__new">＋ Novo local…</option>':'');$('sdLocal').value=defLoc||'';$('sdNewLocal').classList.add('hidden');$('sdLocalName').value='';$('sdLocalAddr').value='';
+ $('sdValor').value=l?Number(l.valor||0):(valorPadrao()||'');$('sdValor').readOnly=!isAdmin();$('sdValorBox').classList.toggle('hidden',!isAdmin());
+ $('sdNotes').value=l?(l.observacoes||''):'';$('sdSave').textContent=l?'Salvar':'Agendar';$('sdSaveWa').textContent=l?'Salvar e avisar no WhatsApp':'Agendar e avisar no WhatsApp';$('sdDelete').classList.toggle('hidden',!(l&&isAdmin()));
+ renderSD();$('schedModal').classList.remove('hidden')}
+function renderSD(){$('sdDates').innerHTML=SD.lessonId?'':SD.dates.sort().map((d,i)=>'<span class="chip">'+brd(d)+'<span class="x" data-sd-del-date="'+d+'">✖</span></span>').join('');
+ const cs=SD.mid?db.contents.filter(c=>c.materia_id===SD.mid&&(c.ativo||SD.assuntos.includes(c.id))).sort((a,b)=>a.ordem-b.ordem):[];
+ $('sdAssuntos').innerHTML=cs.length?cs.map(c=>'<button type="button" class="chip'+(SD.assuntos.includes(c.id)?'':' sug')+'" data-sd-ass="'+c.id+'">'+(SD.assuntos.includes(c.id)?'✔ ':'')+esc(c.titulo)+'</button>').join(''):'<span class="mini muted">'+(SD.mid?'Nenhum assunto nesta matéria.':'Defina a matéria do instrutor em “✏️ Editar município”.')+'</span>';
+ sdHint()}
+function sdDatesAll(){const d=$('sdDate').value;const all=SD.lessonId?(d?[d]:[]):[...SD.dates];if(!SD.lessonId&&d&&!all.includes(d))all.push(d);return all.sort()}
+function sdConflicts(dates){const s=$('sdStart').value,e=$('sdEnd').value;if(!s||!e)return [];return dates.filter(d=>{const [a,b]=span(d,s,e);return db.lessons.some(l=>l.id!==SD.lessonId&&l.profissional_id===SD.pid&&l.status!=='cancelada'&&(()=>{const [x,y]=span(l.data_aula,l.hora_inicio,l.hora_fim);return a<y&&b>x})())})}
+function sdHint(){const ds=sdDatesAll(),s=$('sdStart').value,e=$('sdEnd').value,el=$('sdHint');let t=[],warn=false;
+ if(!SD.lessonId){t.push(ds.length?ds.length+' data(s) selecionada(s)'+(SD.free!=null?' de '+SD.free+' livre(s)':''):'Escolha a data e clique em “＋ Adicionar data” (pode adicionar várias).');if(SD.free!=null&&ds.length>SD.free){warn=true;t.push('⚠️ mais datas do que aulas livres')}}
+ if(s&&e&&s===e){warn=true;t.push('⚠️ início e término iguais')}else if(s&&e&&e<s)t.push('🌙 termina no dia seguinte');
+ const cf=sdConflicts(ds);if(cf.length){warn=true;t.push('⚠️ conflito de horário em '+cf.map(brd).join(', '))}
+ el.classList.toggle('warn',warn);el.textContent=t.join(' · ')}
+async function saveSched(withWa){const ds=sdDatesAll(),s=$('sdStart').value,e=$('sdEnd').value;
+ if(!ds.length){msg('Escolha pelo menos uma data.','bad');return}if(!s||!e||s===e){msg('Confira o horário de início e término.','bad');return}
+ if(!SD.lessonId&&SD.free!=null&&ds.length>SD.free){msg('Só restam '+SD.free+' aula(s) livres para este instrutor neste município.','bad');return}
+ const cf=sdConflicts(ds);if(cf.length){msg('Conflito de horário em '+cf.map(brd).join(', ')+'.','bad');return}
+ let localId=$('sdLocal').value;if(localId==='__new'&&!$('sdLocalName').value.trim()){msg('Informe o nome do novo local.','bad');return}
+ const ids=[];const ok=await runAction(async()=>{if(localId==='__new')localId=(await ins('cronograma_locais',{municipio_id:SD.cid,nome:$('sdLocalName').value.trim(),endereco:$('sdLocalAddr').value.trim()})).id;
+  const base={profissional_id:SD.pid,municipio_id:SD.cid,materia_id:SD.mid||null,local_id:localId||null,hora_inicio:s,hora_fim:e,observacoes:$('sdNotes').value.trim()};if(isAdmin())base.valor=Number($('sdValor').value||0);else if(!SD.lessonId)base.valor=valorPadrao();
+  if(SD.lessonId){await upd('cronograma_aulas',SD.lessonId,{...base,data_aula:ds[0]});ids.push(SD.lessonId);const ex=db.lc.filter(x=>x.aula_id===SD.lessonId),del=ex.filter(x=>x.conteudo_id&&!SD.assuntos.includes(x.conteudo_id)).map(x=>x.id),add=SD.assuntos.filter(id=>!ex.some(x=>x.conteudo_id===id));if(del.length)await q(sb.from('cronograma_aula_conteudos').delete().in('id',del));if(add.length)await q(sb.from('cronograma_aula_conteudos').insert(add.map(id=>({aula_id:SD.lessonId,conteudo_id:id,titulo_snapshot:nameOf(db.contents,id),situacao:'pendente'}))))}
+  else for(const d of ds){const row=await ins('cronograma_aulas',{...base,data_aula:d,titulo:'',criado_por:myEmail(),atualizado_por:myEmail()});ids.push(row.id);if(SD.assuntos.length)await q(sb.from('cronograma_aula_conteudos').insert(SD.assuntos.map(id=>({aula_id:row.id,conteudo_id:id,titulo_snapshot:nameOf(db.contents,id),situacao:'pendente'}))))}
+ },SD.lessonId?'Aula atualizada.':(ds.length>1?ds.length+' aulas agendadas.':'Aula agendada.'));
+ if(ok){$('schedModal').classList.add('hidden');if(withWa)openWa(ids)}}
+
+// ---------- WhatsApp ----------
+function openWa(ids){const ls=ids.map(id=>db.lessons.find(x=>x.id===id)).filter(Boolean).sort(byTime);if(!ls.length)return;const p=db.profs.find(x=>x.id===ls[0].profissional_id)||{},l0=ls[0];
+ const locIds=[...new Set(ls.map(l=>l.local_id||''))],oneLoc=locIds.length===1,lo=localOf(l0),cs=lessonContents(l0);
+ const lines=ls.map(l=>{const x=localOf(l);return '• '+brd(l.data_aula)+' — '+hm(l.hora_inicio)+' às '+hm(l.hora_fim)+(overnight(l.hora_inicio,l.hora_fim)?' (termina no dia seguinte)':'')+(!oneLoc&&x?' — '+x.nome+(x.endereco?', '+x.endereco:''):'')});
+ const t='Olá, '+(p.nome||'')+'! Tudo bem?\n\n'+(ls.length>1?'Seguem as suas próximas aulas:':'Passando para lembrar da sua próxima aula:')+'\n📍 Município: '+nameOf(db.cities,l0.municipio_id)+(oneLoc&&lo?'\n🏫 Local: '+lo.nome+(lo.endereco?'\n🗺️ Endereço: '+lo.endereco:''):'')+(l0.materia_id?'\n📘 Matéria: '+nameOf(db.materias,l0.materia_id):'')+(cs.length?'\n📋 Assuntos: '+cs.join('; '):'')+'\n📅 '+(ls.length>1?'Datas:\n':'Data: ')+(ls.length>1?lines.join('\n'):lines[0].slice(2))+(l0.observacoes?'\n📝 '+l0.observacoes:'')+'\n\nPor favor, confirme o recebimento. Obrigado!';
+ $('waText').value=t;const ph=String(p.telefone||'').replace(/\D/g,''),num=ph.length>=10?(ph.startsWith('55')&&ph.length>=12?ph:'55'+ph):'';
+ if(num){$('waLink').href='https://wa.me/'+num+'?text='+encodeURIComponent(t);$('waLink').classList.remove('hidden');$('waStatus').textContent=''}else{$('waLink').classList.add('hidden');$('waStatus').textContent='⚠️ Instrutor sem WhatsApp cadastrado. Copie a mensagem ou cadastre o número em Configurações → Instrutores.'}
+ $('waModal').classList.remove('hidden')}
+$('waText').addEventListener('input',()=>{if(!$('waLink').classList.contains('hidden')){const u=new URL($('waLink').href);$('waLink').href=u.origin+u.pathname+'?text='+encodeURIComponent($('waText').value)}});
+$('waCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('waText').value);$('waStatus').textContent='Mensagem copiada.'}catch(_){$('waText').select();$('waStatus').textContent='Texto selecionado: use Copiar.'}};
+
+// ---------- ações rápidas de aula ----------
+async function setLessonStatus(id,status,undoTo){const l=db.lessons.find(x=>x.id===id);if(!l)return;const prevContents=db.lc.filter(x=>x.aula_id===id).map(x=>({id:x.id,situacao:x.situacao}));
+ const label={ministrada:'Aula marcada como dada.',cancelada:'Aula cancelada.',agendada:'Aula voltou para agendada.'}[status];
+ await runAction(async()=>{await upd('cronograma_aulas',id,{status});if(status==='ministrada')for(const c of prevContents)if(c.situacao==='pendente')await q(sb.from('cronograma_aula_conteudos').update({situacao:'ministrado'}).eq('id',c.id));if(status==='agendada'&&undoTo==null)for(const c of prevContents)if(c.situacao==='ministrado')await q(sb.from('cronograma_aula_conteudos').update({situacao:'pendente'}).eq('id',c.id))},label,
+  undoTo!==undefined?null:()=>runAction(async()=>{await upd('cronograma_aulas',id,{status:l.status});for(const c of prevContents)await q(sb.from('cronograma_aula_conteudos').update({situacao:c.situacao}).eq('id',c.id))},'Desfeito.'))}
+
+// ---------- Agenda ----------
+function renderAgenda(){if(!S.agMonth)S.agMonth=today().slice(0,7);$('agMonth').value=S.agMonth;const cities=db.cities.filter(c=>c.ativo);$('agCity').innerHTML='<option value="">Todos os municípios</option>'+cities.map(c=>'<option value="'+c.id+'"'+(S.agCity===c.id?' selected':'')+'>'+esc(c.nome)+'</option>').join('');
+ document.querySelectorAll('#agType button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.agType));
+ const m=S.agMonth,ls=S.agType==='reunioes'?[]:db.lessons.filter(l=>l.data_aula.startsWith(m)&&(!S.agCity||l.municipio_id===S.agCity)),ms=S.agType==='aulas'||S.agCity?[]:db.meetings.filter(x=>x.data_reuniao.startsWith(m));
+ const [y,mo]=m.split('-').map(Number),first=new Date(y,mo-1,1).getDay(),days=new Date(y,mo,0).getDate(),max=isMobile()?6:3;let h=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>'<div class="dh">'+x+'</div>').join('');for(let i=0;i<first;i++)h+='<div></div>';
+ for(let d=1;d<=days;d++){const k=m+'-'+String(d).padStart(2,'0'),ev=[...ls.filter(l=>l.data_aula===k).sort(byTime).map(l=>'<span class="ev '+timing(l)+'">'+hm(l.hora_inicio)+' '+esc(nameOf(db.profs,l.profissional_id).split(' ')[0])+'</span>'),...ms.filter(x=>x.data_reuniao===k).map(x=>'<span class="ev meet'+(x.status==='cancelada'?' cancelled':'')+'">'+hm(x.hora_inicio)+' '+esc(x.titulo)+'</span>')];
+  h+='<div class="dc'+(k===today()?' today':'')+(k===S.selDay?' sel':'')+'" data-day="'+k+'" role="button" tabindex="0"><div class="dn">'+d+'</div>'+ev.slice(0,max).join('')+(ev.length>max?'<div class="more">+'+(ev.length-max)+'</div>':'')+'</div>'}
+ $('agCal').innerHTML=h;
+ const k=S.selDay&&S.selDay.startsWith(m)?S.selDay:null;
+ if(k){const dl=ls.filter(l=>l.data_aula===k).sort(byTime),dm=ms.filter(x=>x.data_reuniao===k);$('agDay').innerHTML='<div class="row between" style="margin-top:6px"><h3>'+brd(k)+'</h3><div class="row"><button class="primary sm" data-pick-lesson="'+k+'">＋ Aula neste dia</button><button class="secondary sm" data-meet-new="'+k+'">＋ Reunião</button></div></div>'+(dl.length||dm.length?dl.map(l=>lessonLine(l,true)).join('')+dm.map(meetLine).join(''):'<p class="muted mini">Nada neste dia.</p>')}
+ else{const all=[...ls.map(l=>({k:l.data_aula+l.hora_inicio,h:lessonLine(l,true)})),...ms.map(x=>({k:x.data_reuniao+x.hora_inicio,h:meetLine(x)}))].sort((a,b)=>a.k.localeCompare(b.k));$('agDay').innerHTML='<div class="sub">Lista do mês ('+all.length+')</div>'+(all.length?all.map(x=>x.h).join(''):'<p class="muted mini">Nada neste mês. Toque num dia para agendar.</p>')}}
+function meetLine(x){const can=isAdmin()||low(x.criado_por)===myEmail();const st=x.status==='realizada'?'<span class="badge b-purple">Realizada</span>':x.status==='cancelada'?'<span class="badge b-gray">Cancelada</span>':'<span class="badge b-purple">Reunião</span>';
+ return '<div class="lline"><div><b>'+brd(x.data_reuniao)+' · '+timeRange(x.hora_inicio,x.hora_fim)+'</b> '+st+'<div class="mini">👥 '+esc(x.titulo)+'</div>'+((x.local||x.participantes)?'<div class="mini muted">'+esc([x.local,x.participantes].filter(Boolean).join(' · '))+'</div>':'')+'</div><div class="lact">'+(can&&x.status==='agendada'?'<button class="primary" data-meet-done="'+x.id+'">✔ Realizada</button><button class="secondary" data-meet-edit="'+x.id+'">✏️</button><button class="danger" data-meet-cancel="'+x.id+'">✖</button>':'')+'</div></div>'}
+function openPick(date){const gs=db.goals.filter(g=>{const c=db.cities.find(x=>x.id===g.municipio_id);return c&&c.ativo&&goalStats(g).free>0});
+ $('pickInfo').textContent=(date?'Aula em '+brd(date)+'. ':'')+'Escolha o instrutor e o município:';
+ $('pickList').innerHTML=gs.length?gs.map(g=>{const s=goalStats(g);return '<div class="listrow"><div><b>'+esc(nameOf(db.profs,g.profissional_id))+'</b> · '+esc(nameOf(db.cities,g.municipio_id))+'<div class="mini muted">'+(g.materia_id?esc(nameOf(db.materias,g.materia_id))+' · ':'')+s.free+' aula(s) livre(s)</div></div><button class="primary sm" data-pick="'+g.id+'" data-date="'+(date||'')+'">Escolher</button></div>'}).join(''):'<p class="muted">Nenhum instrutor com aulas livres. Adicione instrutores em um município primeiro.</p>';
+ $('pickModal').classList.remove('hidden')}
+let MT=null;
+function openMeet(id,date){const x=id&&db.meetings.find(m=>m.id===id);MT=x?x.id:null;$('mtTitle').textContent=x?'Editar reunião':'Nova reunião';$('mtName').value=x?x.titulo:'';$('mtDate').value=x?x.data_reuniao:(date||today());$('mtStart').value=x?hm(x.hora_inicio):'';$('mtEnd').value=x?hm(x.hora_fim):'';$('mtPeople').value=x?(x.participantes||''):'';$('mtPlace').value=x?(x.local||''):'';$('mtNotes').value=x?(x.observacoes||''):'';$('mtDelete').classList.toggle('hidden',!(x&&isAdmin()));$('meetModal').classList.remove('hidden')}
+
+// ---------- Pagamentos ----------
+function renderPayments(){if(!isAdmin())return;const m=$('payMonth').value||today().slice(0,7);$('payMonth').value=m;const f=$('payFilter').value;
+ const inM=db.lessons.filter(l=>l.data_aula.startsWith(m)&&l.status!=='cancelada'),done=inM.filter(l=>l.status==='ministrada'),sum=a=>a.reduce((x,l)=>x+Number(l.valor||0),0),paid=done.filter(l=>l.pago),open=done.filter(l=>!l.pago),sch=inM.filter(l=>l.status==='agendada');
+ $('payTotals').innerHTML='<div class="stat"><span>Aulas dadas no mês</span><b>'+done.length+'</b></div><div class="stat"><span>Total</span><b>'+money(sum(done))+'</b></div><div class="stat"><span>Já pago</span><b style="color:var(--green)">'+money(sum(paid))+'</b></div><div class="stat"><span>Em aberto</span><b style="color:var(--red)">'+money(sum(open))+'</b></div>';
+ const ps=db.profs.filter(p=>inM.some(l=>l.profissional_id===p.id));
+ $('payList').innerHTML=ps.length?ps.map(p=>{const pl=done.filter(l=>l.profissional_id===p.id).sort(byTime),pp=pl.filter(l=>l.pago),po=pl.filter(l=>!l.pago),psch=sch.filter(l=>l.profissional_id===p.id),dias=new Set(pl.map(l=>l.data_aula)).size,shown=pl.filter(l=>!f||(f==='pago'?l.pago:!l.pago));
+  return '<div class="card"><div class="row between"><div><h3>'+esc(p.nome)+'</h3><div class="mini muted">'+pl.length+' aula(s) dada(s) em '+dias+' dia(s)'+(psch.length?' · '+psch.length+' ainda agendada(s) (previsto '+money(sum(psch))+')':'')+'</div></div><div class="paysum"><div>Total<b>'+money(sum(pl))+'</b></div><div>Pago<b style="color:var(--green)">'+money(sum(pp))+'</b></div><div>Em aberto<b style="color:var(--red)">'+money(sum(po))+'</b></div></div></div>'
+  +shown.map(l=>'<div class="payrow"><span><b>'+brd(l.data_aula)+'</b> · '+esc(nameOf(db.cities,l.municipio_id))+' · '+timeRange(l.hora_inicio,l.hora_fim)+(l.pago&&l.pago_em?' <span class="mini muted">(pago em '+br(l.pago_em)+')</span>':'')+'</span><span>'+money(l.valor)+'</span><label class="check"><input type="checkbox" data-pay-cb="'+l.id+'" '+(l.pago?'checked':'')+'> Pago</label></div>').join('')
+  +(po.length?'<div class="actions"><button class="primary sm" data-pay-all="'+po.map(l=>l.id).join(',')+'">Marcar o mês como pago ('+money(sum(po))+')</button></div>':'')+'</div>'}).join(''):'<div class="card muted">Nenhuma aula neste mês.</div>'}
+
+// ---------- Configurações ----------
+function renderConfig(){if(!isAdmin())return;if(document.activeElement!==$('defaultValor'))$('defaultValor').value=valorPadrao()||'';
+ $('cfgProfs').innerHTML=db.profs.length?db.profs.map(p=>'<div class="listrow"><div><b>'+esc(p.nome)+'</b>'+(p.ativo?'':' <span class="badge b-gray">inativo</span>')+'<div class="mini muted">'+esc([p.area,p.telefone?'📱 '+p.telefone:'sem WhatsApp',p.email].filter(Boolean).join(' · '))+'</div></div><div class="row"><button class="secondary sm" data-prof-edit="'+p.id+'">✏️ Editar</button><button class="ghost sm" data-prof-toggle="'+p.id+'">'+(p.ativo?'Desativar':'Reativar')+'</button></div></div>').join(''):'<p class="muted mini">Nenhum instrutor.</p>';
+ $('cfgMats').innerHTML=db.materias.length?db.materias.map(m=>{const cs=db.contents.filter(c=>c.materia_id===m.id),act=cs.filter(c=>c.ativo).sort((a,b)=>a.ordem-b.ordem),ina=cs.filter(c=>!c.ativo);return '<div class="listrow" style="display:block"><div class="row between"><b>'+esc(m.nome)+(m.ativo?'':' <span class="badge b-gray">inativa</span>')+'</b><div class="row"><button class="ghost sm" data-mat-edit="'+m.id+'">Renomear</button><button class="ghost sm" data-ass-new="'+m.id+'">＋ Assunto</button></div></div><div class="chips">'+(act.length?act.map(c=>'<span class="chip">'+esc(c.titulo)+'<span class="x" data-ass-off="'+c.id+'" title="Desativar">✖</span></span>').join(''):'<span class="mini muted">Sem assuntos.</span>')+'</div>'+(ina.length?'<details class="mini"><summary class="muted">'+ina.length+' desativado(s)</summary><div class="chips">'+ina.map(c=>'<span class="chip sug">'+esc(c.titulo)+' <button type="button" class="link" data-ass-on="'+c.id+'">reativar</button> <button type="button" class="link" style="color:var(--red)" data-ass-del="'+c.id+'">excluir</button></span>').join('')+'</div></details>':'')+'</div>'}).join(''):'<p class="muted mini">Nenhuma matéria.</p>';
+ $('cfgMembers').innerHTML=db.members.map(m=>'<div class="listrow"><div><b>'+esc(m.nome||m.email)+(m.email===myEmail()?' <span class="muted">(você)</span>':'')+'</b><div class="mini muted">'+esc(m.email)+(m.ativo?'':' · desativado')+'</div></div><div class="row"><select data-member-role="'+esc(m.email)+'" style="width:auto"><option value="equipe"'+(m.papel==='equipe'?' selected':'')+'>Equipe</option><option value="admin"'+(m.papel==='admin'?' selected':'')+'>Administrador</option></select><button class="ghost sm" data-member-toggle="'+esc(m.email)+'">'+(m.ativo?'Desativar':'Reativar')+'</button></div></div>').join('')}
+let GEN=null;
+function genForm(title,fields,onSave,saveLabel){GEN=onSave;$('genTitle').textContent=title;$('genSave').textContent=saveLabel||'Salvar';$('genFields').innerHTML=fields.map(f=>'<div class="f"><label>'+esc(f.label)+'</label>'+(f.type==='select'?'<select id="gf_'+f.id+'">'+f.options.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===f.value?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>':'<input id="gf_'+f.id+'" type="'+(f.type||'text')+'" value="'+esc(f.value||'')+'" placeholder="'+esc(f.placeholder||'')+'"'+(f.required?' required':'')+'>')+'</div>').join('');$('genModal').classList.remove('hidden');setTimeout(()=>{const x=$('genFields').querySelector('input,select');if(x)x.focus()},50)}
+const gv=id=>{const el=$('gf_'+id);return el?el.value.trim():''};
+function adminGuard(email,loses){const t=db.members.find(m=>m.email===email),others=db.members.filter(m=>m.email!==email&&m.papel==='admin'&&m.ativo).length;if(t&&t.papel==='admin'&&t.ativo&&loses&&!others){msg('É preciso manter pelo menos um administrador ativo.','bad');return false}if(email===myEmail()&&loses)return confirm('Você vai perder o seu acesso de administrador. Confirmar?');return true}
+
+// ---------- eventos ----------
+document.body.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let el;
+ if(el=c('[data-close]')){el.closest('.modal').classList.add('hidden');return}
+ if(t.id==='waModal'||t.id==='pickModal'){t.classList.add('hidden');return}
+ if(el=c('[data-tab]')){go(el.dataset.tab);return}
+ if(el=c('[data-open]')){S.open[el.dataset.open]=!S.open[el.dataset.open];renderHome();return}
+ if(el=c('[data-city-new]')){openCity(null);return}
+ if(el=c('[data-city-edit]')){openCity(el.dataset.cityEdit);return}
+ if(el=c('[data-sched]')){openSched(el.dataset.sched,null,null);return}
+ if(el=c('[data-edit-lesson]')){openSched(null,el.dataset.editLesson);return}
+ if(el=c('[data-wa]')){openWa([el.dataset.wa]);return}
+ if(el=c('[data-done]')){setLessonStatus(el.dataset.done,'ministrada');return}
+ if(el=c('[data-undone]')){setLessonStatus(el.dataset.undone,'agendada',null);return}
+ if(el=c('[data-restore]')){setLessonStatus(el.dataset.restore,'agendada',null);return}
+ if(el=c('[data-cancel]')){if(confirm('Cancelar esta aula? A vaga volta para o instrutor.'))setLessonStatus(el.dataset.cancel,'cancelada');return}
+ if(el=c('[data-del-lesson]')){if(confirm('Excluir definitivamente esta aula?'))runAction(()=>q(sb.from('cronograma_aulas').delete().eq('id',el.dataset.delLesson)),'Aula excluída.');return}
+ if(el=c('[data-pay]')){const l=db.lessons.find(x=>x.id===el.dataset.pay);if(l)runAction(()=>upd('cronograma_aulas',l.id,{pago:!l.pago}),l.pago?'Voltou para em aberto.':'Marcada como paga.');return}
+ if(el=c('[data-pay-all]')){const ids=el.dataset.payAll.split(',');if(confirm('Marcar '+ids.length+' aula(s) como pagas?'))runAction(()=>q(sb.from('cronograma_aulas').update({pago:true}).in('id',ids).select('id')),'Pagamento registrado.');return}
+ // cidade (modal)
+ if(el=c('[data-cf-add-local]')){CF.locais.push({nome:'',endereco:''});renderCF();return}
+ if(el=c('[data-cf-del-local]')){CF.locais.splice(Number(el.dataset.cfDelLocal),1);renderCF();return}
+ if(el=c('[data-cf-add-instr]')){CF.instr.push(blankInstr());renderCF();return}
+ if(el=c('[data-cf-del-instr]')){CF.instr.splice(Number(el.dataset.cfDelInstr),1);renderCF();return}
+ if(el=c('[data-cf-del-ass]')){const [i,k]=el.dataset.cfDelAss.split('.').map(Number);CF.instr[i].assuntos.splice(k,1);renderCF();return}
+ if(el=c('[data-cf-add-sug]')){const r=CF.instr[Number(el.dataset.cfAddSug)];if(!r.assuntos.some(a=>low(a)===low(el.dataset.title)))r.assuntos.push(el.dataset.title);renderCF();return}
+ if(el=c('#cfToggle')){const ci=db.cities.find(x=>x.id===CF.id);if(ci&&confirm((ci.ativo?'Desativar':'Reativar')+' o município '+ci.nome+'?'))runAction(()=>upd('cronograma_municipios',ci.id,{ativo:!ci.ativo}),'Município atualizado.').then(ok=>{if(ok)$('cityModal').classList.add('hidden')});return}
+ // agendar (modal)
+ if(el=c('#sdAddDate')){const d=$('sdDate').value;if(!d){msg('Escolha a data no campo ao lado.','bad');return}if(!SD.dates.includes(d))SD.dates.push(d);$('sdDate').value='';renderSD();return}
+ if(el=c('[data-sd-del-date]')){SD.dates=SD.dates.filter(d=>d!==el.dataset.sdDelDate);renderSD();return}
+ if(el=c('[data-sd-ass]')){const id=el.dataset.sdAss;SD.assuntos=SD.assuntos.includes(id)?SD.assuntos.filter(x=>x!==id):[...SD.assuntos,id];renderSD();return}
+ if(el=c('#sdDelete')){if(confirm('Excluir definitivamente esta aula?'))runAction(()=>q(sb.from('cronograma_aulas').delete().eq('id',SD.lessonId)),'Aula excluída.').then(ok=>{if(ok)$('schedModal').classList.add('hidden')});return}
+ // agenda
+ if(el=c('[data-day]')){S.selDay=S.selDay===el.dataset.day?null:el.dataset.day;renderAgenda();if(S.selDay&&isMobile())$('agDay').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(el=c('[data-pick-lesson]')){openPick(el.dataset.pickLesson||null);return}
+ if(el=c('[data-pick]')){$('pickModal').classList.add('hidden');openSched(el.dataset.pick,null,el.dataset.date||null);return}
+ if(el=c('[data-meet-new]')){openMeet(null,el.dataset.meetNew||null);return}
+ if(el=c('[data-meet-edit]')){openMeet(el.dataset.meetEdit);return}
+ if(el=c('[data-meet-done]')){runAction(()=>upd('cronograma_reunioes',el.dataset.meetDone,{status:'realizada'}),'Reunião realizada.');return}
+ if(el=c('[data-meet-cancel]')){if(confirm('Cancelar esta reunião?'))runAction(()=>upd('cronograma_reunioes',el.dataset.meetCancel,{status:'cancelada'}),'Reunião cancelada.');return}
+ if(el=c('#mtDelete')){if(confirm('Excluir esta reunião?'))runAction(()=>q(sb.from('cronograma_reunioes').delete().eq('id',MT)),'Reunião excluída.').then(ok=>{if(ok)$('meetModal').classList.add('hidden')});return}
+ if(el=c('#agType button')){S.agType=el.dataset.v;renderAgenda();return}
+ // config
+ if(el=c('[data-prof-new]')||c('[data-prof-edit]')){const p=el.dataset.profEdit&&db.profs.find(x=>x.id===el.dataset.profEdit);genForm(p?'Editar instrutor':'Novo instrutor',[{id:'nome',label:'Nome completo',value:p&&p.nome,required:true},{id:'area',label:'Profissão / área',value:p&&p.area,placeholder:'Ex.: Enfermeira'},{id:'tel',label:'WhatsApp com DDD',value:p&&p.telefone,placeholder:'51 99999-0000'},{id:'email',label:'E-mail (opcional)',value:p&&p.email,type:'email'}],()=>{const v={nome:gv('nome'),area:gv('area'),telefone:gv('tel'),email:low(gv('email'))};return runAction(()=>p?upd('cronograma_profissionais',p.id,v):ins('cronograma_profissionais',v),'Instrutor salvo.')});return}
+ if(el=c('[data-prof-toggle]')){const p=db.profs.find(x=>x.id===el.dataset.profToggle);if(p)runAction(()=>upd('cronograma_profissionais',p.id,{ativo:!p.ativo}),'Instrutor atualizado.');return}
+ if(el=c('[data-mat-new]')||c('[data-mat-edit]')){const m=el.dataset.matEdit&&db.materias.find(x=>x.id===el.dataset.matEdit);genForm(m?'Renomear matéria':'Nova matéria',[{id:'nome',label:'Nome da matéria',value:m&&m.nome,required:true}],()=>{const n=gv('nome');if(db.materias.some(x=>low(x.nome)===low(n)&&(!m||x.id!==m.id))){msg('Já existe uma matéria com esse nome.','bad');return Promise.resolve(false)}return runAction(()=>m?upd('cronograma_materias',m.id,{nome:n}):ins('cronograma_materias',{nome:n,descricao:''}),'Matéria salva.')});return}
+ if(el=c('[data-ass-new]')){const mid=el.dataset.assNew;genForm('Novo assunto em '+nameOf(db.materias,mid),[{id:'t',label:'Assunto',required:true,placeholder:'Ex.: Segurança da cena'}],()=>{const tt=gv('t'),ex=db.contents.find(x=>x.materia_id===mid&&low(x.titulo)===low(tt));if(ex&&ex.ativo){msg('Este assunto já existe.','bad');return Promise.resolve(false)}return runAction(()=>ex?upd('cronograma_conteudos',ex.id,{ativo:true}):ins('cronograma_conteudos',{materia_id:mid,titulo:tt,descricao:'',ordem:db.contents.filter(x=>x.materia_id===mid).reduce((a,x)=>Math.max(a,Number(x.ordem||0)),0)+1}),ex?'Assunto reativado.':'Assunto adicionado.')});return}
+ if(el=c('[data-ass-off]')){runAction(()=>upd('cronograma_conteudos',el.dataset.assOff,{ativo:false}),'Assunto desativado.',()=>runAction(()=>upd('cronograma_conteudos',el.dataset.assOff,{ativo:true}),'Desfeito.'));return}
+ if(el=c('[data-ass-on]')){runAction(()=>upd('cronograma_conteudos',el.dataset.assOn,{ativo:true}),'Assunto reativado.');return}
+ if(el=c('[data-ass-del]')){if(confirm('Excluir este assunto definitivamente?'))runAction(()=>q(sb.from('cronograma_conteudos').delete().eq('id',el.dataset.assDel)),'Assunto excluído.');return}
+ if(el=c('[data-member-new]')){genForm('Autorizar acesso',[{id:'nome',label:'Nome',required:true},{id:'email',label:'E-mail da conta',type:'email',required:true},{id:'papel',label:'Perfil',type:'select',value:'equipe',options:[['equipe','Equipe'],['admin','Administrador']]}],()=>{const email=low(gv('email'));return runAction(()=>q(sb.from('cronograma_membros').upsert({email,nome:gv('nome'),papel:gv('papel'),ativo:true},{onConflict:'email'})),'Acesso autorizado.')},'Autorizar');return}
+ if(el=c('[data-member-toggle]')){const m=db.members.find(x=>x.email===el.dataset.memberToggle);if(m&&adminGuard(m.email,m.ativo))runAction(()=>q(sb.from('cronograma_membros').update({ativo:!m.ativo}).eq('email',m.email)),'Acesso atualizado.');return}
+});
+document.body.addEventListener('input',e=>{const t=e.target;if(t.dataset.cf){setPath(t.dataset.cf,t.value);if(t.dataset.cf.endsWith('.aulas'))cfSum()}if(t.id==='cfTotal')cfSum();if(t.closest&&t.closest('#schedForm'))sdHint()});
+document.body.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.cfProf!=null){const r=CF.instr[Number(t.dataset.cfProf)];r.profId=t.value;if(t.value&&t.value!=='__new'&&!r.materia){const m=db.pm.find(x=>x.profissional_id===t.value);if(m)r.materia=nameOf(db.materias,m.materia_id)}renderCF();return}
+ if(t.dataset.cfMat!=null){CF.instr[Number(t.dataset.cfMat)].materia=t.value;renderCF();return}
+ if(t.id==='sdLocal'){$('sdNewLocal').classList.toggle('hidden',t.value!=='__new');return}
+ if(t.id==='sdStart'||t.id==='sdEnd'||t.id==='sdDate'){sdHint();return}
+ if(t.id==='agMonth'){S.agMonth=t.value||today().slice(0,7);S.selDay=null;renderAgenda();return}
+ if(t.id==='agCity'){S.agCity=t.value;renderAgenda();return}
+ if(t.id==='payMonth'||t.id==='payFilter'){renderPayments();return}
+ if(t.dataset.payCb){runAction(()=>upd('cronograma_aulas',t.dataset.payCb,{pago:t.checked}),t.checked?'Marcada como paga.':'Voltou para em aberto.').then(ok=>{if(!ok)t.checked=!t.checked});return}
+ if(t.dataset.memberRole){const email=t.dataset.memberRole,m=db.members.find(x=>x.email===email);if(!adminGuard(email,t.value!=='admin')){t.value=m.papel;return}runAction(()=>q(sb.from('cronograma_membros').update({papel:t.value}).eq('email',email)),'Perfil atualizado.').then(ok=>{if(!ok)t.value=m.papel});return}
+});
+document.body.addEventListener('keydown',e=>{const t=e.target;
+ if(e.key==='Enter'&&t.dataset&&t.dataset.cfAss!=null){e.preventDefault();const v=t.value.trim();if(v){const r=CF.instr[Number(t.dataset.cfAss)];v.split(/[,;]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!r.assuntos.some(a=>low(a)===low(x)))r.assuntos.push(x)});renderCF();setTimeout(()=>{const n=document.querySelector('[data-cf-ass="'+t.dataset.cfAss+'"]');if(n)n.focus()},0)}return}
+ if(e.key==='Enter'&&t.id==='sdDate'){e.preventDefault();$('sdAddDate').click();return}
+ if(e.key==='Enter'&&t.dataset&&t.dataset.cf){e.preventDefault();return}
+ if((e.key==='Enter'||e.key===' ')&&t.dataset&&t.dataset.day){e.preventDefault();t.click();return}
+ if(e.key==='Escape'){['waModal','pickModal','genModal'].forEach(id=>$(id).classList.add('hidden'))}});
+$('cityForm').onsubmit=e=>{e.preventDefault();document.querySelectorAll('[data-cf-ass]').forEach(inp=>{const v=inp.value.trim();if(v){const r=CF.instr[Number(inp.dataset.cfAss)];v.split(/[,;]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!r.assuntos.some(a=>low(a)===low(x)))r.assuntos.push(x)})}});saveCity()};
+$('schedForm').onsubmit=e=>{e.preventDefault();saveSched(e.submitter&&e.submitter.id==='sdSaveWa')};
+$('meetForm').onsubmit=async e=>{e.preventDefault();const s=$('mtStart').value,en=$('mtEnd').value;if(s===en){msg('Início e término iguais.','bad');return}const v={titulo:$('mtName').value.trim(),data_reuniao:$('mtDate').value,hora_inicio:s,hora_fim:en,participantes:$('mtPeople').value.trim(),local:$('mtPlace').value.trim(),observacoes:$('mtNotes').value.trim(),atualizado_por:myEmail()};
+ if(await runAction(()=>MT?upd('cronograma_reunioes',MT,v):ins('cronograma_reunioes',{...v,criado_por:myEmail()}),'Reunião salva.'))$('meetModal').classList.add('hidden')};
+$('genForm').onsubmit=async e=>{e.preventDefault();if(!GEN)return;const ok=await GEN();if(ok)$('genModal').classList.add('hidden')};
+$('saveDefaultValor').onclick=()=>{const n=Number($('defaultValor').value||0);runAction(()=>q(sb.from('cronograma_config').upsert({chave:'valor_padrao_aula',valor:n,atualizado_em:new Date().toISOString()},{onConflict:'chave'})),'Valor padrão salvo: '+money(n)+'.')};
+let lastMobile=isMobile();window.addEventListener('resize',()=>{if(isMobile()!==lastMobile){lastMobile=isMobile();if(user)renderAgenda()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleSync()});
+setInterval(()=>{if(user&&document.visibilityState==='visible')renderAll()},5*60000);
+
+// ---------- login ----------
+function showPasswordSetup(){$('loginView').classList.add('hidden');$('appView').classList.add('hidden');$('passwordSetupView').classList.remove('hidden')}
+$('passwordSetupForm').onsubmit=async e=>{e.preventDefault();const a=$('newAccountPassword').value,b=$('confirmAccountPassword').value;if(a.length<6){$('passwordSetupMessage').textContent='A senha deve ter pelo menos 6 caracteres.';return}if(a!==b){$('passwordSetupMessage').textContent='As senhas não coincidem.';return}try{const r=await sb.auth.updateUser({password:a,data:{ecco_password_configured:true}});if(r.error)throw r.error;user=r.data.user;$('passwordSetupView').classList.add('hidden');await showApp()}catch(err){$('passwordSetupMessage').textContent=ptError(err.message)}};
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginMessage').textContent='Conectando…';try{const r=await sb.auth.signInWithPassword({email:low($('email').value),password:$('password').value});if(r.error)throw r.error;user=r.data.user;await showApp()}catch(err){$('loginMessage').textContent=ptError(err.message)}};
+$('resetPassword').onclick=async()=>{const email=low($('email').value);if(!email){$('loginMessage').textContent='Informe o e-mail primeiro.';return}const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});$('loginMessage').textContent=r.error?ptError(r.error.message):'Enviamos um link para o seu e-mail.'};
+async function showApp(){try{user=(await sb.auth.getUser()).data.user;if(!user)throw new Error('Sessão expirada. Entre novamente.');await loadAll();$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('topnav').classList.remove('hidden');$('bottombar').classList.remove('hidden');$('loginMessage').textContent='';startRealtime();go('municipios')}catch(e){console.error(e);$('loginView').classList.remove('hidden');$('appView').classList.add('hidden');$('loginMessage').textContent=ptError(e.message)}}
+$('logoutBtn').onclick=async()=>{stopRealtime();await sb.auth.signOut();user=null;location.reload()};
+(async()=>{try{const r=await sb.auth.getSession();if(r.data.session){user=r.data.session.user;const inv=AUTH_CALLBACK_TYPE==='invite'||AUTH_CALLBACK_TYPE==='recovery'||(AUTH_CALLBACK_TYPE==='pkce'&&Boolean(user.invited_at)&&!(user.user_metadata||{}).ecco_password_configured);if(inv){showPasswordSetup();return}await showApp()}}catch(e){console.error(e)}})();
+</script>
+</body></html>
