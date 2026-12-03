@@ -164,7 +164,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 const SUPABASE_URL="https://scmcwtutmrgtvfqjepuv.supabase.co";
-const APP_VERSION='2026-12-03c';
+const APP_VERSION='2026-12-03d';
 (async()=>{try{const r=await fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION&&!sessionStorage.getItem('reloaded_'+m[1])){sessionStorage.setItem('reloaded_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(_){}})();
 const SUPABASE_KEY="sb_publishable_hY9zdmh_439L9FDsfsJCwA_AKy4TcFs";
 const AUTH_CALLBACK_PARAMS=new URLSearchParams(location.hash.replace(/^#/,''));
@@ -211,8 +211,8 @@ function ptError(m){m=String(m||'');const map=[
 function statusLabel(s){return s==='ministrada'?'Ministrada':s==='cancelada'?'Cancelada':'Agendada'}
 function lessonTiming(l){const start=new Date(l.data_aula+'T'+hm(l.hora_inicio)).getTime(),diff=start-Date.now();if(l.status==='ministrada')return 'completed';if(l.status==='cancelada')return 'cancelled';if(diff<0)return 'past';return diff<=48*3600*1000?'soon':'future'}
 function lessonEnded(l){return span(l.data_aula,l.hora_inicio,l.hora_fim)[1]<Date.now()}
-function timingBadge(t,s,doneLabel){return '<span class="badge '+(t==='completed'?'completed':t==='cancelled'?'red':t==='past'?'past':t==='soon'?'soon':'green')+'">'+(t==='completed'?doneLabel:t==='cancelled'?'Cancelada':t==='past'?'Passada':t==='soon'?'Em até 2 dias':'Agendada')+'</span>'}
-function lessonTimingBadge(l){if(l.status==='ministrada'&&isFuture(l.data_aula,l.hora_inicio))return '<span class="badge amber" title="Marcada como dada, mas a data ainda não chegou">Dada ⚠️ data futura</span>';return timingBadge(lessonTiming(l),l.status,'Ministrada')}
+function timingBadge(t,s,doneLabel){return '<span class="badge '+(t==='completed'?'completed':t==='cancelled'?'red':t==='past'?'past':t==='soon'?'soon':'green')+'">'+(t==='completed'?doneLabel:t==='cancelled'?'Cancelada':t==='past'?'Passada':t==='soon'?'Em 2 dias':'Agendada')+'</span>'}
+function lessonTimingBadge(l){if(l.status==='ministrada'&&isFuture(l.data_aula,l.hora_inicio))return '<span class="badge amber" title="Está marcada como dada, mas a data ainda não chegou">Aula para ministrar</span>';return timingBadge(lessonTiming(l),l.status,'Ministrada')}
 function nameOf(list,id){const x=list.find(y=>y.id===id);return x?x.nome||x.titulo||'—':'—'}
 function activeGoals(){return db.goals.map(g=>{const lessons=db.lessons.filter(l=>l.profissional_id===g.profissional_id&&l.municipio_id===g.municipio_id&&l.status!=='cancelada');return {...g,used:lessons.length,done:lessons.filter(l=>l.status==='ministrada').length,scheduled:lessons.filter(l=>l.status==='agendada').length,remaining:Math.max(0,g.total_aulas-lessons.length)}})}
 function canEditLesson(l){if(role==='admin')return true;const e=myEmail();if(String(l.criado_por||'').toLowerCase()===e)return true;const p=db.professionals.find(x=>x.id===l.profissional_id);return !!(p&&p.email&&p.email.trim().toLowerCase()===e)}
