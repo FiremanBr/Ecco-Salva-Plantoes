@@ -61,3 +61,12 @@ Execute também `supabase-cronograma-aulas-v2.sql` (já aplicado no projeto atua
 
 `supabase-cronograma-aulas-v3.sql` (já aplicado): locais por município, meta total do município, matérias de cada instrutor, valor da aula, controle de pagamento (pago/em aberto, só administrador altera) e valor padrão por aula (`cronograma_config`).
 Agendamento numa janela única com cadastro rápido (＋) de município, instrutor, meta do instrutor, local, matéria e conteúdo. Aba Pagamentos com resumo mensal por instrutor.
+
+## Atualização v5 (03/12/2026)
+
+`supabase-cronograma-aulas-v5.sql` (já aplicado) e função `supabase/functions/cronograma-convidar` (já publicada):
+- papel **instrutor**: vê só as próprias aulas, registra "Aula ministrada" com participantes e fotos (bucket privado `cronograma-fotos`); não cria/edita agenda nem vê valores de outros;
+- botão **🔑 Dar acesso** no cadastro do instrutor envia convite por e-mail (precisa do e-mail no cadastro);
+- agendamento semanal ("Repetir toda semana até…"), painel **Avisos para enviar** (aulas dos próximos 2–3 dias), registro de aviso enviado;
+- **📄 Relatório** por município (imprimir/PDF e planilha CSV) e **📲 Enviar resumo do mês** em Pagamentos;
+- o banco impede marcar aula como ministrada antes do horário de início.
