@@ -104,7 +104,7 @@ label{font-size:.8rem;font-weight:700;display:block;margin-bottom:4px}
   <div class="card"><div class="row between"><h3>Instrutores</h3><button class="secondary sm" type="button" data-prof-new>＋ Novo instrutor</button></div><div id="cfgProfs"></div></div>
   <div class="card"><div class="row between"><h3>Matérias e assuntos</h3><button class="secondary sm" type="button" data-mat-new>＋ Nova matéria</button></div><div id="cfgMats"></div></div>
   <div class="card"><div class="row between"><h3>Equipe e acessos</h3><button class="secondary sm" type="button" data-member-new>＋ Autorizar pessoa</button></div><p class="muted mini">Quem pode entrar no sistema. A pessoa também precisa ter conta de login no Supabase.</p><div id="cfgMembers"></div></div>
-  <p class="mini muted">Versão anterior da plataforma: <a href="cronograma-aulas.html">cronograma-aulas.html</a></p>
+  <p class="mini muted">Versão anterior da plataforma: <a href="cronograma-aulas-backup-2026-12-02.html">abrir versão anterior</a></p>
  </section>
 </main>
 
@@ -131,7 +131,7 @@ label{font-size:.8rem;font-weight:700;display:block;margin-bottom:4px}
   <div class="f"><label>Local</label><select id="sdLocal"></select><div id="sdNewLocal" class="g2 hidden" style="margin-top:6px"><input id="sdLocalName" placeholder="Nome do local"><input id="sdLocalAddr" placeholder="Endereço"></div></div>
   <div class="f"><label>Assuntos desta aula</label><div class="chips" id="sdAssuntos"></div></div>
   <div class="g2"><div class="f" id="sdValorBox"><label>Valor da aula (R$)</label><input id="sdValor" type="number" min="0" step="0.01" inputmode="decimal"></div><div class="f"><label>Observações</label><input id="sdNotes" placeholder="Opcional"></div></div>
-  <div id="sdHint" class="hint"></div>
+  <div class="f hidden" id="sdStatusBox"><label>Situação</label><select id="sdStatus"><option value="agendada">Agendada</option><option value="ministrada">Dada</option><option value="cancelada">Cancelada</option></select></div><div id="sdHint" class="hint"></div>
   <div class="actions"><button class="primary" type="submit" id="sdSave">Agendar</button><button class="primary" type="submit" id="sdSaveWa">Agendar e avisar no WhatsApp</button><button class="secondary" type="button" data-close>Cancelar</button><span class="grow"></span><button class="danger sm hidden" type="button" id="sdDelete">Excluir aula</button></div>
  </form>
 </div></div>
@@ -144,7 +144,7 @@ label{font-size:.8rem;font-weight:700;display:block;margin-bottom:4px}
  <form id="meetForm"><div class="f"><label>Assunto</label><input id="mtName" required placeholder="Ex.: Reunião de planejamento"></div>
   <div class="g3"><div class="f"><label>Data</label><input id="mtDate" type="date" required></div><div class="f"><label>Início</label><input id="mtStart" type="time" required></div><div class="f"><label>Término</label><input id="mtEnd" type="time" required></div></div>
   <div class="g2"><div class="f"><label>Participantes</label><input id="mtPeople"></div><div class="f"><label>Local / link</label><input id="mtPlace"></div></div>
-  <div class="f"><label>Observações</label><textarea id="mtNotes"></textarea></div>
+  <div class="f"><label>Observações</label><textarea id="mtNotes"></textarea></div><div class="f hidden" id="mtStatusBox"><label>Situação</label><select id="mtStatus"><option value="agendada">Agendada</option><option value="realizada">Realizada</option><option value="cancelada">Cancelada</option></select></div>
   <div class="actions"><button class="primary" type="submit">Salvar reunião</button><button class="secondary" type="button" data-close>Cancelar</button><span class="grow"></span><button class="danger sm hidden" type="button" id="mtDelete">Excluir</button></div></form></div></div>
 
 <!-- Formulário genérico -->
@@ -222,7 +222,8 @@ function stopRealtime(){if(rtChannel){try{sb.removeChannel(rtChannel)}catch(_){}
 // ---------- regras ----------
 function lessonEnded(l){return span(l.data_aula,l.hora_inicio,l.hora_fim)[1]<Date.now()}
 function timing(l){if(l.status==='ministrada')return 'completed';if(l.status==='cancelada')return 'cancelled';const sp=span(l.data_aula,l.hora_inicio,l.hora_fim),st=sp[0]-Date.now();if(sp[1]<Date.now())return 'past';if(st<0)return 'soon';return st<=48*3600e3?'soon':'future'}
-function statusBadge(l){const t=timing(l);return {completed:'<span class="badge b-red">Dada</span>',cancelled:'<span class="badge b-gray">Cancelada</span>',past:'<span class="badge b-blue">Passou — marcar?</span>',soon:'<span class="badge b-amber">Em até 2 dias</span>',future:'<span class="badge b-green">Agendada</span>'}[t]}
+function isFuture(date,start){return new Date(date+'T'+hm(start)).getTime()>Date.now()}
+function statusBadge(l){const t=timing(l);if(t==='completed'&&isFuture(l.data_aula,l.hora_inicio))return '<span class="badge b-amber" title="Marcada como dada, mas a data ainda não chegou">Dada ⚠️ data futura</span>';return {completed:'<span class="badge b-red">Dada</span>',cancelled:'<span class="badge b-gray">Cancelada</span>',past:'<span class="badge b-blue">Passou — marcar?</span>',soon:'<span class="badge b-amber">Em até 2 dias</span>',future:'<span class="badge b-green">Agendada</span>'}[t]}
 function canEditLesson(l){if(isAdmin())return true;if(low(l.criado_por)===myEmail())return true;const p=db.profs.find(x=>x.id===l.profissional_id);return !!(p&&low(p.email)===myEmail())}
 const lessonsOf=(pid,cid)=>db.lessons.filter(l=>l.profissional_id===pid&&l.municipio_id===cid);
 function goalStats(g){const ls=lessonsOf(g.profissional_id,g.municipio_id).filter(l=>l.status!=='cancelada');const used=ls.length;return {used,done:ls.filter(l=>l.status==='ministrada').length,scheduled:ls.filter(l=>l.status==='agendada').length,free:Math.max(0,g.total_aulas-used)}}
@@ -239,8 +240,8 @@ function renderAll(){if(!user)return;renderHome();renderAgenda();renderPayments(
 // ---------- tela Municípios ----------
 function lessonLine(l,who){const lo=localOf(l),cs=lessonContents(l),can=canEditLesson(l),t=timing(l);let a='';
  if(l.status==='agendada'){a+='<button class="secondary" data-wa="'+l.id+'" title="Mensagem no WhatsApp">📲 Avisar</button>';if(can)a+='<button class="primary" data-done="'+l.id+'" title="Marcar como dada">✔ Dada</button><button class="secondary" data-edit-lesson="'+l.id+'">✏️</button><button class="danger" data-cancel="'+l.id+'" title="Cancelar aula">✖</button>'}
- else if(l.status==='ministrada'&&isAdmin())a+='<button class="'+(l.pago?'secondary':'danger')+'" data-pay="'+l.id+'" title="Alternar pagamento">'+(l.pago?'💰 Pago':'💰 A pagar')+'</button><button class="secondary" data-undone="'+l.id+'" title="Voltar para agendada">↩</button>';
- else if(l.status==='cancelada'&&isAdmin())a+='<button class="secondary" data-restore="'+l.id+'" title="Reativar">↩</button><button class="danger" data-del-lesson="'+l.id+'" title="Excluir">🗑</button>';
+ else if(l.status==='ministrada'){if(isAdmin())a+='<button class="'+(l.pago?'secondary':'danger')+'" data-pay="'+l.id+'" title="Alternar pagamento">'+(l.pago?'💰 Pago':'💰 A pagar')+'</button>';if(can)a+='<button class="secondary" data-undone="'+l.id+'">↩ Voltar p/ agendada</button><button class="secondary" data-edit-lesson="'+l.id+'">✏️</button>'}
+ else if(l.status==='cancelada'){if(can)a+='<button class="secondary" data-restore="'+l.id+'">↩ Reativar</button>';if(isAdmin())a+='<button class="danger" data-del-lesson="'+l.id+'" title="Excluir">🗑</button>'}
  return '<div class="lline"><div><b>'+brd(l.data_aula)+' · '+timeRange(l.hora_inicio,l.hora_fim)+'</b> '+statusBadge(l)+(isAdmin()&&l.status!=='cancelada'?' <span class="mini muted">'+money(l.valor)+'</span>':'')
   +(who?'<div class="mini">'+esc(nameOf(db.profs,l.profissional_id))+' · '+esc(nameOf(db.cities,l.municipio_id))+(l.materia_id?' · '+esc(nameOf(db.materias,l.materia_id)):'')+'</div>':'')
   +((lo||cs.length)?'<div class="mini muted">'+(lo?'🏫 '+esc(lo.nome):'')+(lo&&cs.length?' · ':'')+(cs.length?esc(cs.join(', ')):'')+'</div>':'')+(l.observacoes?'<div class="mini muted">📝 '+esc(l.observacoes)+'</div>':'')+'</div><div class="lact">'+a+'</div></div>'}
@@ -326,7 +327,7 @@ function openSched(goalId,lessonId,presetDate){const l=lessonId&&db.lessons.find
  const locs=db.locais.filter(x=>x.municipio_id===cid&&(x.ativo||(l&&x.id===l.local_id)));const defLoc=l?l.local_id:(last&&last.local_id)||(locs[0]&&locs[0].id)||'';
  $('sdLocal').innerHTML='<option value="">— sem local —</option>'+locs.map(x=>'<option value="'+x.id+'">'+esc(x.nome)+(x.endereco?' — '+esc(x.endereco):'')+'</option>').join('')+(isAdmin()?'<option value="__new">＋ Novo local…</option>':'');$('sdLocal').value=defLoc||'';$('sdNewLocal').classList.add('hidden');$('sdLocalName').value='';$('sdLocalAddr').value='';
  $('sdValor').value=l?Number(l.valor||0):(valorPadrao()||'');$('sdValor').readOnly=!isAdmin();$('sdValorBox').classList.toggle('hidden',!isAdmin());
- $('sdNotes').value=l?(l.observacoes||''):'';$('sdSave').textContent=l?'Salvar':'Agendar';$('sdSaveWa').textContent=l?'Salvar e avisar no WhatsApp':'Agendar e avisar no WhatsApp';$('sdDelete').classList.toggle('hidden',!(l&&isAdmin()));
+ $('sdNotes').value=l?(l.observacoes||''):'';$('sdStatusBox').classList.toggle('hidden',!l);$('sdStatus').value=l?l.status:'agendada';$('sdSave').textContent=l?'Salvar':'Agendar';$('sdSaveWa').textContent=l?'Salvar e avisar no WhatsApp':'Agendar e avisar no WhatsApp';$('sdDelete').classList.toggle('hidden',!(l&&isAdmin()));
  renderSD();$('schedModal').classList.remove('hidden')}
 function renderSD(){$('sdDates').innerHTML=SD.lessonId?'':SD.dates.sort().map((d,i)=>'<span class="chip">'+brd(d)+'<span class="x" data-sd-del-date="'+d+'">✖</span></span>').join('');
  const cs=SD.mid?db.contents.filter(c=>c.materia_id===SD.mid&&(c.ativo||SD.assuntos.includes(c.id))).sort((a,b)=>a.ordem-b.ordem):[];
@@ -342,11 +343,12 @@ function sdHint(){const ds=sdDatesAll(),s=$('sdStart').value,e=$('sdEnd').value,
 async function saveSched(withWa){const ds=sdDatesAll(),s=$('sdStart').value,e=$('sdEnd').value;
  if(!ds.length){msg('Escolha pelo menos uma data.','bad');return}if(!s||!e||s===e){msg('Confira o horário de início e término.','bad');return}
  if(!SD.lessonId&&SD.free!=null&&ds.length>SD.free){msg('Só restam '+SD.free+' aula(s) livres para este instrutor neste município.','bad');return}
+ if(SD.lessonId&&$('sdStatus').value==='ministrada'&&isFuture(ds[0],s)&&!confirm('A data desta aula ainda não chegou. Salvar como dada mesmo assim?'))return;
  const cf=sdConflicts(ds);if(cf.length){msg('Conflito de horário em '+cf.map(brd).join(', ')+'.','bad');return}
  let localId=$('sdLocal').value;if(localId==='__new'&&!$('sdLocalName').value.trim()){msg('Informe o nome do novo local.','bad');return}
  const ids=[];const ok=await runAction(async()=>{if(localId==='__new')localId=(await ins('cronograma_locais',{municipio_id:SD.cid,nome:$('sdLocalName').value.trim(),endereco:$('sdLocalAddr').value.trim()})).id;
   const base={profissional_id:SD.pid,municipio_id:SD.cid,materia_id:SD.mid||null,local_id:localId||null,hora_inicio:s,hora_fim:e,observacoes:$('sdNotes').value.trim()};if(isAdmin())base.valor=Number($('sdValor').value||0);else if(!SD.lessonId)base.valor=valorPadrao();
-  if(SD.lessonId){await upd('cronograma_aulas',SD.lessonId,{...base,data_aula:ds[0]});ids.push(SD.lessonId);const ex=db.lc.filter(x=>x.aula_id===SD.lessonId),del=ex.filter(x=>x.conteudo_id&&!SD.assuntos.includes(x.conteudo_id)).map(x=>x.id),add=SD.assuntos.filter(id=>!ex.some(x=>x.conteudo_id===id));if(del.length)await q(sb.from('cronograma_aula_conteudos').delete().in('id',del));if(add.length)await q(sb.from('cronograma_aula_conteudos').insert(add.map(id=>({aula_id:SD.lessonId,conteudo_id:id,titulo_snapshot:nameOf(db.contents,id),situacao:'pendente'}))))}
+  if(SD.lessonId){await upd('cronograma_aulas',SD.lessonId,{...base,data_aula:ds[0],status:$('sdStatus').value});ids.push(SD.lessonId);const ex=db.lc.filter(x=>x.aula_id===SD.lessonId),del=ex.filter(x=>x.conteudo_id&&!SD.assuntos.includes(x.conteudo_id)).map(x=>x.id),add=SD.assuntos.filter(id=>!ex.some(x=>x.conteudo_id===id));if(del.length)await q(sb.from('cronograma_aula_conteudos').delete().in('id',del));if(add.length)await q(sb.from('cronograma_aula_conteudos').insert(add.map(id=>({aula_id:SD.lessonId,conteudo_id:id,titulo_snapshot:nameOf(db.contents,id),situacao:'pendente'}))))}
   else for(const d of ds){const row=await ins('cronograma_aulas',{...base,data_aula:d,titulo:'',criado_por:myEmail(),atualizado_por:myEmail()});ids.push(row.id);if(SD.assuntos.length)await q(sb.from('cronograma_aula_conteudos').insert(SD.assuntos.map(id=>({aula_id:row.id,conteudo_id:id,titulo_snapshot:nameOf(db.contents,id),situacao:'pendente'}))))}
  },SD.lessonId?'Aula atualizada.':(ds.length>1?ds.length+' aulas agendadas.':'Aula agendada.'));
  if(ok){$('schedModal').classList.add('hidden');if(withWa)openWa(ids)}}
@@ -379,14 +381,14 @@ function renderAgenda(){if(!S.agMonth)S.agMonth=today().slice(0,7);$('agMonth').
  const k=S.selDay&&S.selDay.startsWith(m)?S.selDay:null;
  if(k){const dl=ls.filter(l=>l.data_aula===k).sort(byTime),dm=ms.filter(x=>x.data_reuniao===k);$('agDay').innerHTML='<div class="row between" style="margin-top:6px"><h3>'+brd(k)+'</h3><div class="row"><button class="primary sm" data-pick-lesson="'+k+'">＋ Aula neste dia</button><button class="secondary sm" data-meet-new="'+k+'">＋ Reunião</button></div></div>'+(dl.length||dm.length?dl.map(l=>lessonLine(l,true)).join('')+dm.map(meetLine).join(''):'<p class="muted mini">Nada neste dia.</p>')}
  else{const all=[...ls.map(l=>({k:l.data_aula+l.hora_inicio,h:lessonLine(l,true)})),...ms.map(x=>({k:x.data_reuniao+x.hora_inicio,h:meetLine(x)}))].sort((a,b)=>a.k.localeCompare(b.k));$('agDay').innerHTML='<div class="sub">Lista do mês ('+all.length+')</div>'+(all.length?all.map(x=>x.h).join(''):'<p class="muted mini">Nada neste mês. Toque num dia para agendar.</p>')}}
-function meetLine(x){const can=isAdmin()||low(x.criado_por)===myEmail();const st=x.status==='realizada'?'<span class="badge b-purple">Realizada</span>':x.status==='cancelada'?'<span class="badge b-gray">Cancelada</span>':'<span class="badge b-purple">Reunião</span>';
- return '<div class="lline"><div><b>'+brd(x.data_reuniao)+' · '+timeRange(x.hora_inicio,x.hora_fim)+'</b> '+st+'<div class="mini">👥 '+esc(x.titulo)+'</div>'+((x.local||x.participantes)?'<div class="mini muted">'+esc([x.local,x.participantes].filter(Boolean).join(' · '))+'</div>':'')+'</div><div class="lact">'+(can&&x.status==='agendada'?'<button class="primary" data-meet-done="'+x.id+'">✔ Realizada</button><button class="secondary" data-meet-edit="'+x.id+'">✏️</button><button class="danger" data-meet-cancel="'+x.id+'">✖</button>':'')+'</div></div>'}
+function meetLine(x){const can=isAdmin()||low(x.criado_por)===myEmail();const st=x.status==='realizada'?(isFuture(x.data_reuniao,x.hora_inicio)?'<span class="badge b-amber">Realizada ⚠️ data futura</span>':'<span class="badge b-purple">Realizada</span>'):x.status==='cancelada'?'<span class="badge b-gray">Cancelada</span>':'<span class="badge b-purple">Reunião</span>';
+ return '<div class="lline"><div><b>'+brd(x.data_reuniao)+' · '+timeRange(x.hora_inicio,x.hora_fim)+'</b> '+st+'<div class="mini">👥 '+esc(x.titulo)+'</div>'+((x.local||x.participantes)?'<div class="mini muted">'+esc([x.local,x.participantes].filter(Boolean).join(' · '))+'</div>':'')+'</div><div class="lact">'+(can?(x.status==='agendada'?'<button class="primary" data-meet-done="'+x.id+'">✔ Realizada</button><button class="danger" data-meet-cancel="'+x.id+'">✖</button>':'<button class="secondary" data-meet-reopen="'+x.id+'">↩ Voltar p/ agendada</button>')+'<button class="secondary" data-meet-edit="'+x.id+'">✏️</button>':'')+'</div></div>'}
 function openPick(date){const gs=db.goals.filter(g=>{const c=db.cities.find(x=>x.id===g.municipio_id);return c&&c.ativo&&goalStats(g).free>0});
  $('pickInfo').textContent=(date?'Aula em '+brd(date)+'. ':'')+'Escolha o instrutor e o município:';
  $('pickList').innerHTML=gs.length?gs.map(g=>{const s=goalStats(g);return '<div class="listrow"><div><b>'+esc(nameOf(db.profs,g.profissional_id))+'</b> · '+esc(nameOf(db.cities,g.municipio_id))+'<div class="mini muted">'+(g.materia_id?esc(nameOf(db.materias,g.materia_id))+' · ':'')+s.free+' aula(s) livre(s)</div></div><button class="primary sm" data-pick="'+g.id+'" data-date="'+(date||'')+'">Escolher</button></div>'}).join(''):'<p class="muted">Nenhum instrutor com aulas livres. Adicione instrutores em um município primeiro.</p>';
  $('pickModal').classList.remove('hidden')}
 let MT=null;
-function openMeet(id,date){const x=id&&db.meetings.find(m=>m.id===id);MT=x?x.id:null;$('mtTitle').textContent=x?'Editar reunião':'Nova reunião';$('mtName').value=x?x.titulo:'';$('mtDate').value=x?x.data_reuniao:(date||today());$('mtStart').value=x?hm(x.hora_inicio):'';$('mtEnd').value=x?hm(x.hora_fim):'';$('mtPeople').value=x?(x.participantes||''):'';$('mtPlace').value=x?(x.local||''):'';$('mtNotes').value=x?(x.observacoes||''):'';$('mtDelete').classList.toggle('hidden',!(x&&isAdmin()));$('meetModal').classList.remove('hidden')}
+function openMeet(id,date){const x=id&&db.meetings.find(m=>m.id===id);MT=x?x.id:null;$('mtTitle').textContent=x?'Editar reunião':'Nova reunião';$('mtName').value=x?x.titulo:'';$('mtDate').value=x?x.data_reuniao:(date||today());$('mtStart').value=x?hm(x.hora_inicio):'';$('mtEnd').value=x?hm(x.hora_fim):'';$('mtPeople').value=x?(x.participantes||''):'';$('mtPlace').value=x?(x.local||''):'';$('mtNotes').value=x?(x.observacoes||''):'';$('mtStatusBox').classList.toggle('hidden',!x);$('mtStatus').value=x?x.status:'agendada';$('mtDelete').classList.toggle('hidden',!(x&&isAdmin()));$('meetModal').classList.remove('hidden')}
 
 // ---------- Pagamentos ----------
 function renderPayments(){if(!isAdmin())return;const m=$('payMonth').value||today().slice(0,7);$('payMonth').value=m;const f=$('payFilter').value;
@@ -419,7 +421,7 @@ document.body.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);le
  if(el=c('[data-sched]')){openSched(el.dataset.sched,null,null);return}
  if(el=c('[data-edit-lesson]')){openSched(null,el.dataset.editLesson);return}
  if(el=c('[data-wa]')){openWa([el.dataset.wa]);return}
- if(el=c('[data-done]')){setLessonStatus(el.dataset.done,'ministrada');return}
+ if(el=c('[data-done]')){const l=db.lessons.find(x=>x.id===el.dataset.done);if(l&&isFuture(l.data_aula,l.hora_inicio)&&!confirm('Esta aula é de '+brd(l.data_aula)+' e ainda não aconteceu. Marcar como dada mesmo assim?'))return;setLessonStatus(el.dataset.done,'ministrada');return}
  if(el=c('[data-undone]')){setLessonStatus(el.dataset.undone,'agendada',null);return}
  if(el=c('[data-restore]')){setLessonStatus(el.dataset.restore,'agendada',null);return}
  if(el=c('[data-cancel]')){if(confirm('Cancelar esta aula? A vaga volta para o instrutor.'))setLessonStatus(el.dataset.cancel,'cancelada');return}
@@ -445,7 +447,8 @@ document.body.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);le
  if(el=c('[data-pick]')){$('pickModal').classList.add('hidden');openSched(el.dataset.pick,null,el.dataset.date||null);return}
  if(el=c('[data-meet-new]')){openMeet(null,el.dataset.meetNew||null);return}
  if(el=c('[data-meet-edit]')){openMeet(el.dataset.meetEdit);return}
- if(el=c('[data-meet-done]')){runAction(()=>upd('cronograma_reunioes',el.dataset.meetDone,{status:'realizada'}),'Reunião realizada.');return}
+ if(el=c('[data-meet-done]')){const mm=db.meetings.find(x=>x.id===el.dataset.meetDone);if(mm&&isFuture(mm.data_reuniao,mm.hora_inicio)&&!confirm('Esta reunião é de '+brd(mm.data_reuniao)+' e ainda não aconteceu. Marcar como realizada mesmo assim?'))return;runAction(()=>upd('cronograma_reunioes',el.dataset.meetDone,{status:'realizada'}),'Reunião realizada.');return}
+ if(el=c('[data-meet-reopen]')){runAction(()=>upd('cronograma_reunioes',el.dataset.meetReopen,{status:'agendada'}),'Reunião voltou para agendada.');return}
  if(el=c('[data-meet-cancel]')){if(confirm('Cancelar esta reunião?'))runAction(()=>upd('cronograma_reunioes',el.dataset.meetCancel,{status:'cancelada'}),'Reunião cancelada.');return}
  if(el=c('#mtDelete')){if(confirm('Excluir esta reunião?'))runAction(()=>q(sb.from('cronograma_reunioes').delete().eq('id',MT)),'Reunião excluída.').then(ok=>{if(ok)$('meetModal').classList.add('hidden')});return}
  if(el=c('#agType button')){S.agType=el.dataset.v;renderAgenda();return}
@@ -480,7 +483,7 @@ document.body.addEventListener('keydown',e=>{const t=e.target;
  if(e.key==='Escape'){['waModal','pickModal','genModal'].forEach(id=>$(id).classList.add('hidden'))}});
 $('cityForm').onsubmit=e=>{e.preventDefault();document.querySelectorAll('[data-cf-ass]').forEach(inp=>{const v=inp.value.trim();if(v){const r=CF.instr[Number(inp.dataset.cfAss)];v.split(/[,;]/).map(x=>x.trim()).filter(Boolean).forEach(x=>{if(!r.assuntos.some(a=>low(a)===low(x)))r.assuntos.push(x)})}});saveCity()};
 $('schedForm').onsubmit=e=>{e.preventDefault();saveSched(e.submitter&&e.submitter.id==='sdSaveWa')};
-$('meetForm').onsubmit=async e=>{e.preventDefault();const s=$('mtStart').value,en=$('mtEnd').value;if(s===en){msg('Início e término iguais.','bad');return}const v={titulo:$('mtName').value.trim(),data_reuniao:$('mtDate').value,hora_inicio:s,hora_fim:en,participantes:$('mtPeople').value.trim(),local:$('mtPlace').value.trim(),observacoes:$('mtNotes').value.trim(),atualizado_por:myEmail()};
+$('meetForm').onsubmit=async e=>{e.preventDefault();const s=$('mtStart').value,en=$('mtEnd').value;if(s===en){msg('Início e término iguais.','bad');return}const v={titulo:$('mtName').value.trim(),data_reuniao:$('mtDate').value,hora_inicio:s,hora_fim:en,participantes:$('mtPeople').value.trim(),local:$('mtPlace').value.trim(),observacoes:$('mtNotes').value.trim(),atualizado_por:myEmail()};if(MT){v.status=$('mtStatus').value;if(v.status==='realizada'&&isFuture(v.data_reuniao,s)&&!confirm('A data desta reunião ainda não chegou. Salvar como realizada mesmo assim?'))return}
  if(await runAction(()=>MT?upd('cronograma_reunioes',MT,v):ins('cronograma_reunioes',{...v,criado_por:myEmail()}),'Reunião salva.'))$('meetModal').classList.add('hidden')};
 $('genForm').onsubmit=async e=>{e.preventDefault();if(!GEN)return;const ok=await GEN();if(ok)$('genModal').classList.add('hidden')};
 $('saveDefaultValor').onclick=()=>{const n=Number($('defaultValor').value||0);runAction(()=>q(sb.from('cronograma_config').upsert({chave:'valor_padrao_aula',valor:n,atualizado_em:new Date().toISOString()},{onConflict:'chave'})),'Valor padrão salvo: '+money(n)+'.')};
