@@ -163,6 +163,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 const SUPABASE_URL="https://scmcwtutmrgtvfqjepuv.supabase.co";
+const APP_VERSION='2026-12-03a';
+(async()=>{try{const r=await fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION&&!sessionStorage.getItem('reloaded_'+m[1])){sessionStorage.setItem('reloaded_'+m[1],'1');location.replace(location.pathname+'?v='+m[1]+location.hash)}}catch(_){}})();
 const SUPABASE_KEY="sb_publishable_hY9zdmh_439L9FDsfsJCwA_AKy4TcFs";
 const AUTH_CALLBACK_PARAMS=new URLSearchParams(location.hash.replace(/^#/,''));
 const AUTH_QUERY_PARAMS=new URLSearchParams(location.search);
