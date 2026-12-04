@@ -180,7 +180,7 @@ body.report-open{overflow:hidden}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 const SUPABASE_URL="https://scmcwtutmrgtvfqjepuv.supabase.co";
-const APP_VERSION='2026-12-03l';
+const APP_VERSION='2026-12-04a';
 (async()=>{try{const r=await fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION&&!sessionStorage.getItem('reloaded_'+m[1])){sessionStorage.setItem('reloaded_'+m[1],'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}catch(_){}})();
 const SUPABASE_KEY="sb_publishable_hY9zdmh_439L9FDsfsJCwA_AKy4TcFs";
 const AUTH_CALLBACK_PARAMS=new URLSearchParams(location.hash.replace(/^#/,''));
@@ -226,10 +226,12 @@ function ptError(m){m=String(m||'');const map=[
  for(const [re,t] of map)if(re.test(m))return t;return m}
 
 function statusLabel(s){return s==='ministrada'?'Ministrada':s==='cancelada'?'Cancelada':'Agendada'}
-function lessonTiming(l){const start=new Date(l.data_aula+'T'+hm(l.hora_inicio)).getTime(),diff=start-Date.now();if(l.status==='ministrada')return 'completed';if(l.status==='cancelada')return 'cancelled';if(diff<0)return 'past';return diff<=48*3600*1000?'soon':'future'}
+function lessonTiming(l){const start=new Date(l.data_aula+'T'+hm(l.hora_inicio)).getTime(),diff=start-Date.now();if(l.status==='ministrada')return 'completed';if(l.status==='cancelada')return 'cancelled';if(diff<0)return 'past';return daysUntil(l.data_aula)<=2?'soon':'future'}
 function lessonEnded(l){return span(l.data_aula,l.hora_inicio,l.hora_fim)[1]<Date.now()}
-function timingBadge(t,s,doneLabel){return '<span class="badge '+(t==='completed'?'completed':t==='cancelled'?'red':t==='past'?'past':t==='soon'?'soon':'green')+'">'+(t==='completed'?doneLabel:t==='cancelled'?'Cancelada':t==='past'?'Passada':t==='soon'?'Em 2 dias':'Agendada')+'</span>'}
-function lessonTimingBadge(l){if(l.status==='ministrada'&&isFuture(l.data_aula,l.hora_inicio))return '<span class="badge amber" title="Está marcada como dada, mas a data ainda não chegou">Aula para ministrar</span>';return timingBadge(lessonTiming(l),l.status,'Ministrada')}
+function daysUntil(d){if(!d)return 2;const a=new Date(d+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((a-n)/86400000)}
+function soonLabel(d){const n=daysUntil(d);return n<=0?'Hoje':n===1?'Amanhã':'Em '+n+' dias'}
+function timingBadge(t,s,doneLabel,d){return '<span class="badge '+(t==='completed'?'completed':t==='cancelled'?'red':t==='past'?'past':t==='soon'?'soon':'green')+'">'+(t==='completed'?doneLabel:t==='cancelled'?'Cancelada':t==='past'?'Passada':t==='soon'?soonLabel(d):'Agendada')+'</span>'}
+function lessonTimingBadge(l){if(l.status==='ministrada'&&isFuture(l.data_aula,l.hora_inicio))return '<span class="badge amber" title="Está marcada como dada, mas a data ainda não chegou">Aula para ministrar</span>';return timingBadge(lessonTiming(l),l.status,'Ministrada',l.data_aula)}
 function nameOf(list,id){const x=list.find(y=>y.id===id);return x?x.nome||x.titulo||'—':'—'}
 function activeGoals(){return db.goals.map(g=>{const lessons=db.lessons.filter(l=>l.profissional_id===g.profissional_id&&l.municipio_id===g.municipio_id&&l.status!=='cancelada');return {...g,used:lessons.length,done:lessons.filter(l=>l.status==='ministrada').length,scheduled:lessons.filter(l=>l.status==='agendada').length,remaining:Math.max(0,g.total_aulas-lessons.length)}})}
 function canEditLesson(l){if(role==='admin')return true;const e=myEmail();if(String(l.criado_por||'').toLowerCase()===e)return true;const p=db.professionals.find(x=>x.id===l.profissional_id);return !!(p&&p.email&&p.email.trim().toLowerCase()===e)}
@@ -283,9 +285,9 @@ function monthList(key,items,fn,attr){return '<details class="monthlist" data-li
 function dayHeader(kind,key,label){return '<div class="section-title day-title"><h3>'+brd(key)+'</h3><div class="actions" style="margin:0"><button class="primary" type="button" data-schedule-day="agenda|'+key+'">＋ Aula neste dia</button><button class="secondary" type="button" data-schedule-day="reunioes|'+key+'">＋ Reunião neste dia</button><button class="secondary" type="button" data-close-day="agenda">Fechar</button></div></div>'}
 
 // ---------- Reuniões ----------
-function meetingTiming(m){const start=new Date(m.data_reuniao+'T'+hm(m.hora_inicio)).getTime(),diff=start-Date.now();if(m.status==='realizada')return 'completed';if(m.status==='cancelada')return 'cancelled';if(diff<0)return 'past';return diff<=48*3600*1000?'soon':'future'}
+function meetingTiming(m){const start=new Date(m.data_reuniao+'T'+hm(m.hora_inicio)).getTime(),diff=start-Date.now();if(m.status==='realizada')return 'completed';if(m.status==='cancelada')return 'cancelled';if(diff<0)return 'past';return daysUntil(m.data_reuniao)<=2?'soon':'future'}
 const isFuture=(d,t)=>new Date(d+'T'+hm(t)).getTime()>Date.now();
-function meetingBadge(m){if(m.status==='realizada'&&isFuture(m.data_reuniao,m.hora_inicio))return '<span class="badge amber" title="Marcada como realizada, mas a data ainda não chegou">Realizada ⚠️ data futura</span>';return '<span style="display:inline-flex;gap:4px;flex-wrap:wrap"><span class="badge purple">Reunião</span>'+timingBadge(meetingTiming(m),m.status,'Realizada')+'</span>'}
+function meetingBadge(m){if(m.status==='realizada'&&isFuture(m.data_reuniao,m.hora_inicio))return '<span class="badge amber" title="Marcada como realizada, mas a data ainda não chegou">Realizada ⚠️ data futura</span>';return '<span style="display:inline-flex;gap:4px;flex-wrap:wrap"><span class="badge purple">Reunião</span>'+timingBadge(meetingTiming(m),m.status,'Realizada',m.data_reuniao)+'</span>'}
 const cardClass=t=>t==='past'?'past-meeting':t==='completed'?'completed-meeting':t==='soon'?'soon-meeting':t==='future'?'future-meeting':'';
 function meetingCard(m,detail){const t=meetingTiming(m),can=canEditMeeting(m),fut=isFuture(m.data_reuniao,m.hora_inicio);return '<article class="item meet-item '+cardClass(t)+'"><div class="itemtop"><div><b>👥 '+esc(m.titulo)+'</b><div class="muted">'+br(m.data_reuniao)+' · '+timeRange(m.hora_inicio,m.hora_fim)+'</div></div><div>'+meetingBadge(m)+'</div></div>'+(m.participantes?'<p><b>Participantes:</b> '+esc(m.participantes)+'</p>':'')+(m.local?'<p><b>Local / link:</b> '+esc(m.local)+'</p>':'')+(m.observacoes?'<p class="note mini">'+esc(m.observacoes)+'</p>':'')+'<div class="actions">'+(can?(m.status==='agendada'?(fut?'':'<button class="primary" data-meeting-done="'+m.id+'" title="Registrar que a reunião aconteceu">Marcar como realizada</button>')+'<button class="secondary" data-edit-meeting="'+m.id+'">Editar</button><button class="danger" data-meeting-cancel="'+m.id+'">Cancelar</button>':'<button class="secondary" data-meeting-reopen="'+m.id+'">↩ Voltar p/ agendada</button><button class="secondary" data-edit-meeting="'+m.id+'">Editar</button>'):'')+(role==='admin'?'<button class="danger" data-delete-meeting="'+m.id+'">Excluir</button>':'')+(detail?'<button class="secondary" data-close-detail="agenda">Fechar</button>':'')+'</div></article>'}
 function renderMeetings(){renderAgenda()}
