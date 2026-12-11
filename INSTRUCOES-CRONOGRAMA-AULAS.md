@@ -103,3 +103,7 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 ## Atualização v11 (11/12/2026)
 
 `supabase-cronograma-aulas-v11.sql` (já aplicado): na Visão geral, o cartão do instrutor em "Saldo de aulas por município" é clicável e abre o lançamento de **várias matérias** e dos **conteúdos** de cada uma (com "marcar todos" e selos ✔ ministrado / agendado). O cartão mostra o andamento por matéria. Ao agendar aula, a matéria e os conteúdos ainda pendentes já vêm marcados.
+
+## Atualização v12 (11/12/2026)
+
+`supabase-cronograma-aulas-v12.sql` (já aplicado): campo **⚠️ Ocorrências** no registro "Aula ministrada" (instrutor e administrador). Aparece destacado no cartão da aula e num painel "Ocorrências registradas pelos instrutores" (últimos 30 dias) na Visão geral do administrador.
