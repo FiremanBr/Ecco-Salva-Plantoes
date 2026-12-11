@@ -92,3 +92,10 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 ## Atualização v9 (11/12/2026)
 
 `supabase-cronograma-aulas-v9.sql` (já aplicado): **Municípios onde atua** no cadastro do instrutor ("🌐 Todos os municípios" ou uma lista). Ao agendar aula, depois de escolher o município, o campo Instrutor mostra só quem atende aquele município. Cadastros antigos ficaram como "todos".
+
+## Atualização v10 (11/12/2026)
+
+`supabase-cronograma-aulas-v10.sql` (já aplicado): **Manuais do curso** (aba Matérias e conteúdos).
+- O administrador envia Word (.docx) ou PDF. Word: tópicos pelos estilos Título 1/Título 2 (conteúdo de cada tópico guardado no banco). PDF: tópicos pelos marcadores; sem marcadores, uma página por tópico.
+- Alunos (link do município) e instrutores veem o ícone 📗, abrem o sumário e leem tópico por tópico (Anterior/Próximo, setas do teclado, Esc volta ao sumário).
+- O arquivo original fica no bucket público `cronograma-manuais` (necessário para o PDF abrir para alunos sem login).
