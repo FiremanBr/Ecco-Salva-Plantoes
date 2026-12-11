@@ -77,3 +77,10 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 - "Marcar como realizada" agora abre uma janela para registrar o que aconteceu, quem esteve presente e fotos (pasta `reunioes/<id>` do bucket `cronograma-fotos`);
 - reuniões já realizadas têm o botão **📝 Registrar/Editar histórico**; dá para acrescentar ou remover fotos depois;
 - o histórico aparece no cartão da reunião, com data e hora do registro.
+
+## Atualização v7 (11/12/2026)
+
+`supabase-cronograma-aulas-v7.sql` (já aplicado):
+- **Instrutor:** além das próprias aulas, vê "Minha agenda" (calendário só dele), "Minhas matérias e conteúdos" e "Meus pagamentos" aula a aula (a receber / recebido).
+- **Alunos:** em Municípios, botão **🎓 Link dos alunos** gera um link por município (`?turma=<código>`), sem senha, com a agenda do município, instrutor de cada aula, local e todas as matérias e conteúdos. Não mostra valores, telefones nem e-mails. **↻ Trocar link** invalida o anterior.
+- Histórico da reunião aceita qualquer arquivo (PDF, Word, planilha…), até 20 MB.
