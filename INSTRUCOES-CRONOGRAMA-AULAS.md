@@ -84,3 +84,8 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 - **Instrutor:** além das próprias aulas, vê "Minha agenda" (calendário só dele), "Minhas matérias e conteúdos" e "Meus pagamentos" aula a aula (a receber / recebido).
 - **Alunos:** em Municípios, botão **🎓 Link dos alunos** gera um link por município (`?turma=<código>`), sem senha, com a agenda do município, instrutor de cada aula, local e todas as matérias e conteúdos. Não mostra valores, telefones nem e-mails. **↻ Trocar link** invalida o anterior.
 - Histórico da reunião aceita qualquer arquivo (PDF, Word, planilha…), até 20 MB.
+
+## Atualização v8 (11/12/2026)
+
+`supabase-cronograma-aulas-v8.sql` (já aplicado): perfis na tela passam a ser **Administrador, Instrutor e Aluno** ("equipe" continua aceito no banco só por compatibilidade).
+- Aluno com login: precisa de município no cadastro (Equipe e acessos); ao entrar vê só a agenda do município e as matérias/conteúdos (mesma tela do link sem senha).
