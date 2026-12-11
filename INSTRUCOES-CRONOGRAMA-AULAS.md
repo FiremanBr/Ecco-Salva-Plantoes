@@ -70,3 +70,10 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 - agendamento semanal ("Repetir toda semana até…"), painel **Avisos para enviar** (aulas dos próximos 2–3 dias), registro de aviso enviado;
 - **📄 Relatório** por município (imprimir/PDF e planilha CSV) e **📲 Enviar resumo do mês** em Pagamentos;
 - o banco impede marcar aula como ministrada antes do horário de início.
+
+## Atualização v6 (11/12/2026)
+
+`supabase-cronograma-aulas-v6.sql` (já aplicado): histórico da reunião.
+- "Marcar como realizada" agora abre uma janela para registrar o que aconteceu, quem esteve presente e fotos (pasta `reunioes/<id>` do bucket `cronograma-fotos`);
+- reuniões já realizadas têm o botão **📝 Registrar/Editar histórico**; dá para acrescentar ou remover fotos depois;
+- o histórico aparece no cartão da reunião, com data e hora do registro.
