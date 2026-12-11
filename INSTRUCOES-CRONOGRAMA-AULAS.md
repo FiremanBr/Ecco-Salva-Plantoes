@@ -107,3 +107,7 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 ## Atualização v12 (11/12/2026)
 
 `supabase-cronograma-aulas-v12.sql` (já aplicado): campo **⚠️ Ocorrências** no registro "Aula ministrada" (instrutor e administrador). Aparece destacado no cartão da aula e num painel "Ocorrências registradas pelos instrutores" (últimos 30 dias) na Visão geral do administrador.
+
+## Atualização v13 (11/12/2026)
+
+`supabase-cronograma-aulas-v13.sql` (já aplicado): quando a aula é marcada como ministrada (pelo instrutor ou pelo administrador) e está sem valor, o banco usa o valor padrão da aula; ela entra em Pagamentos como "em aberto / a receber".

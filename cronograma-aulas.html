@@ -200,7 +200,7 @@ body.report-open{overflow:hidden}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 const SUPABASE_URL="https://scmcwtutmrgtvfqjepuv.supabase.co";
-const APP_VERSION='2026-12-11k';
+const APP_VERSION='2026-12-11l';
 (async()=>{try{const r=await fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION&&!sessionStorage.getItem('reloaded_'+m[1])){sessionStorage.setItem('reloaded_'+m[1],'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}catch(_){}})();
 const SUPABASE_KEY="sb_publishable_hY9zdmh_439L9FDsfsJCwA_AKy4TcFs";
 const AUTH_CALLBACK_PARAMS=new URLSearchParams(location.hash.replace(/^#/,''));
@@ -571,7 +571,7 @@ $('finishForm').onsubmit=async e=>{e.preventDefault();const id=finishingId;if(!i
  const btn=e.submitter;if(btn){btn.disabled=true;btn.textContent=files.length?'Enviando foto(s)…':'Salvando…'}
  const ok=await runAction(async()=>{if(files.length){const paths=[];for(const [i,f] of files.entries()){const blob=await compressImage(f);const path=id+'/'+Date.now()+'_'+i+'.jpg';const up=await sb.storage.from('cronograma-fotos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(up.error)throw up.error;paths.push(path)}upd.fotos=(les.fotos||[]).concat(paths)}await update('cronograma_aulas',id,upd);for(const r of rows){const u=await sb.from('cronograma_aula_conteudos').update({situacao:r.situacao,observacao:r.obs.trim()||(r.situacao==='ministrado'?'Ministrado conforme registro da aula.':'Revisar pendências no próximo encontro.')}).eq('id',r.id);if(u.error)throw u.error}},'Execução registrada.');
  if(btn){btn.disabled=false;btn.textContent='Salvar'}
- if(ok){$('finishModal').classList.add('hidden');finishingId=null}};
+ if(ok){$('finishModal').classList.add('hidden');finishingId=null;const L=db.lessons.find(x=>x.id===id);if(L&&les.status!=='ministrada'&&Number(L.valor)>0)msg('Aula registrada. '+money(L.valor)+(role==='instrutor'?' entrou em "A receber" nos seus pagamentos.':' entrou nos pagamentos do instrutor (em aberto).'),'good')}};
 
 // ---------- Administração de acessos ----------
 function adminGuard(email,losesAdmin){const target=db.members.find(m=>m.email===email);const others=db.members.filter(m=>m.email!==email&&m.papel==='admin'&&m.ativo).length;if(target&&target.papel==='admin'&&target.ativo&&losesAdmin&&!others){msg('É preciso manter pelo menos um administrador ativo.','bad');return false}if(email===myEmail()&&losesAdmin)return confirm('Atenção: você vai perder o seu próprio acesso de administrador. Confirmar?');return true}
