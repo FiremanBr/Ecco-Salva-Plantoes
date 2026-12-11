@@ -111,3 +111,7 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 ## Atualização v13 (11/12/2026)
 
 `supabase-cronograma-aulas-v13.sql` (já aplicado): quando a aula é marcada como ministrada (pelo instrutor ou pelo administrador) e está sem valor, o banco usa o valor padrão da aula; ela entra em Pagamentos como "em aberto / a receber".
+
+## Atualização v14 (11/12/2026)
+
+`supabase-cronograma-aulas-v14.sql` (já aplicado): o instrutor só registra a aula. Pode marcar "ministrada" (a partir do início), escrever como foi, ocorrências, participantes, situação dos conteúdos previstos e acrescentar fotos. O banco ignora qualquer tentativa de mudar data, horário, local, município, matéria, título, valor, pagamento, voltar para agendada, cancelar, trocar conteúdos ou apagar fotos. Cadastros, agenda, reuniões, metas e manuais continuam só com o administrador.
