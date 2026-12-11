@@ -87,5 +87,4 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 
 ## Atualização v8 (11/12/2026)
 
-`supabase-cronograma-aulas-v8.sql` (já aplicado): perfis na tela passam a ser **Administrador, Instrutor e Aluno** ("equipe" continua aceito no banco só por compatibilidade).
-- Aluno com login: precisa de município no cadastro (Equipe e acessos); ao entrar vê só a agenda do município e as matérias/conteúdos (mesma tela do link sem senha).
+`supabase-cronograma-aulas-v8.sql` (já aplicado): perfis na tela passam a ser só **Administrador e Instrutor**. Alunos não têm login: acessam pelo **🎓 Link dos alunos** do município. ("equipe" e "aluno" continuam aceitos no banco só por compatibilidade, sem opção na tela.)
