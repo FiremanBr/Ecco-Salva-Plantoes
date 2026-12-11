@@ -1,0 +1,4 @@
+-- Cronograma de Aulas — v15 (11/12/2026): instrutor pode corrigir o próprio registro
+-- Desfazer "ministrada" (volta para agendada, se ainda não foi paga) e incluir, trocar ou retirar conteúdos das aulas dele.
+-- Continua sem poder: mudar data/horário/local/município/título, valor/pagamento, cancelar, apagar fotos.
+-- (mesmo conteúdo aplicado pela migração cronograma_v15_instrutor_corrige_registro)

@@ -115,3 +115,7 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 ## Atualização v14 (11/12/2026)
 
 `supabase-cronograma-aulas-v14.sql` (já aplicado): o instrutor só registra a aula. Pode marcar "ministrada" (a partir do início), escrever como foi, ocorrências, participantes, situação dos conteúdos previstos e acrescentar fotos. O banco ignora qualquer tentativa de mudar data, horário, local, município, matéria, título, valor, pagamento, voltar para agendada, cancelar, trocar conteúdos ou apagar fotos. Cadastros, agenda, reuniões, metas e manuais continuam só com o administrador.
+
+## Atualização v15 (11/12/2026)
+
+Instrutor pode **↩ Desfazer** uma aula marcada como ministrada por engano (se ainda não foi paga) e **✎ Conteúdos**: incluir, trocar ou retirar conteúdos das aulas dele (antes ou no registro). O título do conteúdo vem sempre do cadastro. Continua sem poder mexer em data, horário, local, município, valor, pagamento, cancelar ou apagar fotos.
