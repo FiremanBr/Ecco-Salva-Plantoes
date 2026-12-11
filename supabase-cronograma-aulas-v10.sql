@@ -84,3 +84,7 @@ begin
 end $$;
 revoke execute on function public.cronograma_manual_topico(uuid, text) from public;
 grant execute on function public.cronograma_manual_topico(uuid, text) to anon, authenticated;
+
+-- Correção (11/12): tabelas novas precisam de permissão explícita para a API (sem isso, erro 403)
+grant select, insert, update, delete on public.cronograma_manuais, public.cronograma_manual_topicos to authenticated;
+revoke all on public.cronograma_manuais, public.cronograma_manual_topicos from anon;
