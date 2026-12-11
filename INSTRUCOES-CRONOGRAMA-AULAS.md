@@ -88,3 +88,7 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 ## Atualização v8 (11/12/2026)
 
 `supabase-cronograma-aulas-v8.sql` (já aplicado): perfis na tela passam a ser só **Administrador e Instrutor**. Alunos não têm login: acessam pelo **🎓 Link dos alunos** do município. ("equipe" e "aluno" continuam aceitos no banco só por compatibilidade, sem opção na tela.)
+
+## Atualização v9 (11/12/2026)
+
+`supabase-cronograma-aulas-v9.sql` (já aplicado): **Municípios onde atua** no cadastro do instrutor ("🌐 Todos os municípios" ou uma lista). Ao agendar aula, depois de escolher o município, o campo Instrutor mostra só quem atende aquele município. Cadastros antigos ficaram como "todos".
