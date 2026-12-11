@@ -99,3 +99,7 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 - O administrador envia Word (.docx) ou PDF. Word: tópicos pelos estilos Título 1/Título 2 (conteúdo de cada tópico guardado no banco). PDF: tópicos pelos marcadores; sem marcadores, uma página por tópico.
 - Alunos (link do município) e instrutores veem o ícone 📗, abrem o sumário e leem tópico por tópico (Anterior/Próximo, setas do teclado, Esc volta ao sumário).
 - O arquivo original fica no bucket público `cronograma-manuais` (necessário para o PDF abrir para alunos sem login).
+
+## Atualização v11 (11/12/2026)
+
+`supabase-cronograma-aulas-v11.sql` (já aplicado): na Visão geral, o cartão do instrutor em "Saldo de aulas por município" é clicável e abre o lançamento de **várias matérias** e dos **conteúdos** de cada uma (com "marcar todos" e selos ✔ ministrado / agendado). O cartão mostra o andamento por matéria. Ao agendar aula, a matéria e os conteúdos ainda pendentes já vêm marcados.
