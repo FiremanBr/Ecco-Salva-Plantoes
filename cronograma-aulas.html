@@ -55,10 +55,11 @@ table.rep{width:100%;border-collapse:collapse;font-size:.82rem}table.rep th,tabl
 .assin{display:flex;justify-content:space-around;gap:20px;margin-top:60px;text-align:center;font-size:.85rem}
 body.report-open{overflow:hidden}
 @media print{body.report-open>*:not(#reportView){display:none!important}body.report-open{overflow:visible;background:#fff}#reportView{position:static;background:#fff;overflow:visible}.noprint{display:none!important}.report{border:0;margin:0;padding:0;max-width:none}table.rep tr{page-break-inside:avoid}}
-.brand{display:flex;align-items:center;gap:12px}.brand-logo{width:50px;height:50px;border-radius:50%;flex:none}.login-logo{display:block;width:190px;max-width:70%;height:auto;margin:4px auto 12px}@media(max-width:760px){.brand-logo{width:42px;height:42px}.brand small{display:none}}</style>
+.brand{display:flex;align-items:center;gap:12px}.brand-logo{width:50px;height:50px;border-radius:50%;flex:none}.login-logo{display:block;width:190px;max-width:70%;height:auto;margin:4px auto 12px}@media(max-width:760px){.brand-logo{width:42px;height:42px}.brand small{display:none}}.viewas{display:flex;align-items:center;gap:6px;font-size:.85rem;color:#d3e3db;white-space:nowrap}.viewas select{max-width:230px;padding:6px 8px;border-radius:9px;border:1px solid #ffffff55;background:#ffffff18;color:#fff;font:inherit}.viewas select option,.viewas select optgroup{color:#18231f;background:#fff}.viewas-bar{background:#fff4d6;border-bottom:1px solid #e8cf8a;color:#5c4300;padding:9px max(16px,calc((100vw - 1180px)/2));font-size:.9rem;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.viewas-bar button{padding:5px 12px;font-size:.85rem}@media(max-width:760px){.top-actions{flex-wrap:wrap;justify-content:flex-end}.viewas span{display:none}.viewas select{max-width:160px}}</style>
 </head>
 <body>
-<header><div class="brand"><img src="icone-fortalecer.png" alt="Fortalecer para Cuidar" class="brand-logo"><div><h1>Cronograma de Aulas</h1><small>Fortalecer para Cuidar · Curso de Capacitação de Cuidadores</small></div></div><div class="top-actions"><span id="userLabel" class="user-email"></span><button id="logoutBtn" class="secondary hidden">Sair</button></div></header>
+<header><div class="brand"><img src="icone-fortalecer.png" alt="Fortalecer para Cuidar" class="brand-logo"><div><h1>Cronograma de Aulas</h1><small>Fortalecer para Cuidar · Curso de Capacitação de Cuidadores</small></div></div><div class="top-actions"><label id="viewAsWrap" class="viewas hidden" title="Ver a plataforma com as abas de cada perfil, sem mudar o seu acesso"><span>👁 Ver como</span><select id="viewAsSel"></select></label><span id="userLabel" class="user-email"></span><button id="logoutBtn" class="secondary hidden">Sair</button></div></header>
+<div id="viewAsBar" class="viewas-bar hidden"></div>
 <section id="loginView" class="login">
  <div class="panel"><img src="logo-fortalecer.png" alt="Fortalecer para Cuidar" class="login-logo"><h2>Acessar a plataforma</h2><p class="note">Entre com a conta autorizada pelo administrador. Os dados são compartilhados pela nuvem entre celular e computador.</p>
  <form id="loginForm" class="grid"><div class="field full"><label>E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field full"><label>Senha</label><input id="password" type="password" autocomplete="current-password" required><button class="forgot-link" id="forgotToggle" type="button">Esqueci minha senha / primeiro acesso</button></div><div class="field full"><button class="primary" type="submit">Entrar</button></div></form><p id="loginMessage" class="note" role="status"></p><div id="forgotBox" class="hidden"><p><b>Criar ou recuperar a senha</b></p><p class="note mini">Digite o e-mail cadastrado. Enviaremos um link para você criar uma nova senha. O link vale por 1 hora; confira também a caixa de spam.</p><div class="field"><label>E-mail cadastrado</label><input id="forgotEmail" type="email" autocomplete="username" placeholder="seu@email.com"></div><div class="actions"><button class="primary" id="forgotSend" type="button">Enviar link de nova senha</button><button class="secondary" id="forgotCancel" type="button">Voltar</button></div><p id="forgotMessage" class="note" role="status"></p><p class="note mini">Não chegou? Peça ao administrador um link de nova senha: ele envia pelo WhatsApp em <b>Instrutores → 🔑 Dar acesso</b>.</p></div></div>
@@ -200,7 +201,7 @@ body.report-open{overflow:hidden}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 const SUPABASE_URL="https://scmcwtutmrgtvfqjepuv.supabase.co";
-const APP_VERSION='2026-12-14a';
+const APP_VERSION='2026-12-15a';
 (async()=>{try{const r=await fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION&&!sessionStorage.getItem('reloaded_'+m[1])){sessionStorage.setItem('reloaded_'+m[1],'1');const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}catch(_){}})();
 const SUPABASE_KEY="sb_publishable_hY9zdmh_439L9FDsfsJCwA_AKy4TcFs";
 const AUTH_CALLBACK_PARAMS=new URLSearchParams(location.hash.replace(/^#/,''));
@@ -224,6 +225,7 @@ const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'B
 const valorPadrao=()=>{const c=(db.config||[]).find(x=>x.chave==='valor_padrao_aula');return Number(c?c.valor:0)||0};
 function span(date,s,e){const a=new Date(date+'T'+hm(s)).getTime();let b=new Date(date+'T'+hm(e)).getTime();if(b<=a)b+=DAY_MS;return [a,b]}
 
+let realRole='equipe',viewAs=(()=>{try{return sessionStorage.getItem('viewAs')||''}catch(_){return ''}})();
 let user=null,role='equipe',db={members:[],cities:[],professionals:[],goals:[],materias:[],contents:[],lessons:[],lessonContents:[],meetings:[],locais:[],profMaterias:[],config:[]};
 let editingLesson=null,editingMeeting=null,noticeTimer=null;
 let selectedLessonId=null,selectedLessonDay=null,selectedMeetingId=null,selectedMeetingDay=null;
@@ -285,19 +287,41 @@ function refreshLessonContentOptions(selected){const materia=$('lessonMateria').
 async function queryTable(table,order){const r=await sb.from(table).select('*').order(order||'criado_em',{ascending:true});if(r.error)throw r.error;return r.data||[]}
 async function optTable(t,o){try{return await queryTable(t,o)}catch(e){console.warn('Tabela opcional indisponível:',t,e);return []}}
 async function loadAll(){const [members,cities,professionals,goals,materias,contents,lessons,lessonContents,meetings,locais,profMaterias,config]=await Promise.all([queryTable('cronograma_membros','email'),queryTable('cronograma_municipios','nome'),queryTable('cronograma_profissionais','nome'),queryTable('cronograma_metas','criado_em'),queryTable('cronograma_materias','nome'),queryTable('cronograma_conteudos','ordem'),queryTable('cronograma_aulas','data_aula'),queryTable('cronograma_aula_conteudos','criado_em'),queryTable('cronograma_reunioes','data_reuniao'),optTable('cronograma_locais','nome'),optTable('cronograma_profissional_materias','criado_em'),optTable('cronograma_config','chave')]);
- db={members,cities,professionals,goals,materias,contents,lessons,lessonContents,meetings,locais,profMaterias,config};
+ db={members,cities,professionals,goals,materias,contents,lessons,lessonContents,meetings,locais,profMaterias,config};window.__dbFull=db;
  const email=myEmail(),m=members.find(x=>x.email===email);
  if(!m||!m.ativo)throw new Error('Seu e-mail ('+email+') não está autorizado a usar o cronograma. Peça ao administrador para conferir o cadastro em "Equipe e acessos".');
  let r=String(m.papel||'').trim().toLowerCase();const adminCheck=await sb.rpc('cronograma_is_admin');if(!adminCheck.error&&adminCheck.data===true)r='admin';
+ realRole=r;if(r==='admin'&&viewAs&&await applyViewAs())return;
  if(r==='aluno'){role='aluno';$('userLabel').textContent=user.email+' · Aluno';$('logoutBtn').classList.remove('hidden');stuMonth=null;stuDay=null;await showStudent(null);return}
  if(!['admin','equipe','instrutor'].includes(r))throw new Error('Perfil inválido no cadastro de acesso: '+String(m.papel));
- role=r;applyRole();refreshSelects();renderAll()}
-async function syncNow(){if(!user)return;if(loading){reloadAgain=true;return}loading=true;try{await loadAll()}catch(e){console.error(e)}finally{loading=false;if(reloadAgain){reloadAgain=false;syncNow()}}}
+ role=r;applyRole();refreshSelects();renderAll();fillViewAs()}
+function setViewAs(v){viewAs=v||'';try{v?sessionStorage.setItem('viewAs',v):sessionStorage.removeItem('viewAs')}catch(_){}}
+async function applyViewAs(){const [k,id]=viewAs.split(':');
+ if(k==='i'){const p=db.professionals.find(x=>x.id===id);if(!p){setViewAs('');return false}
+  const ls=db.lessons.filter(l=>l.profissional_id===id),ids=new Set(ls.map(l=>l.id));
+  db={...db,professionals:[p],lessons:ls,goals:db.goals.filter(g=>g.profissional_id===id),lessonContents:db.lessonContents.filter(c=>ids.has(c.aula_id)),meetings:[],members:db.members.filter(m=>m.email===myEmail())};
+  role='instrutor';applyRole();refreshSelects();renderAll();fillViewAs();return true}
+ if(k==='a'){const c=db.cities.find(x=>x.id===id);if(!c){setViewAs('');return false}
+  let t=c.link_aluno;if(!t){const g=await sb.rpc('cronograma_gerar_link_aluno',{p_municipio:id,p_novo:false});if(g.error)throw g.error;t=g.data}
+  role='aluno';fillViewAs();stuMonth=null;stuDay=null;await showStudent(t);return true}
+ setViewAs('');return false}
+function fillViewAs(){const w=$('viewAsWrap'),bar=$('viewAsBar');if(realRole!=='admin'){w.classList.add('hidden');bar.classList.add('hidden');return}
+ const full=window.__dbFull||db,o=(v,t)=>'<option value="'+esc(v)+'"'+(viewAs===v?' selected':'')+'>'+esc(t)+'</option>';
+ const profs=full.professionals.filter(p=>p.ativo!==false),cities=full.cities.filter(c=>c.ativo!==false);
+ $('viewAsSel').innerHTML=o('','Administrador (você)')
+  +(profs.length?'<optgroup label="Instrutor">'+profs.map(p=>o('i:'+p.id,'Instrutor · '+p.nome)).join('')+'</optgroup>':'')
+  +(cities.length?'<optgroup label="Aluno">'+cities.map(c=>o('a:'+c.id,'Aluno · '+c.nome)).join('')+'</optgroup>':'');
+ w.classList.remove('hidden');
+ if(viewAs){const [k,id]=viewAs.split(':'),n=k==='i'?(full.professionals.find(x=>x.id===id)||{}).nome:(full.cities.find(x=>x.id===id)||{}).nome;
+  bar.innerHTML='<span>👁 Você está vendo a plataforma como <b>'+(k==='i'?'Instrutor':'Aluno')+' · '+esc(n||'')+'</b>, com as mesmas abas desse perfil. '+(k==='i'?'O que você salvar aqui é gravado de verdade.':'É exatamente o que os alunos veem pelo link.')+'</span><button class="secondary" id="viewAsBack" type="button">Voltar a ser administrador</button>';
+  bar.classList.remove('hidden');$('viewAsBack').onclick=()=>changeViewAs('')}else bar.classList.add('hidden')}
+async function changeViewAs(v){setViewAs(v);window.__manRendered=false;$('studentView').classList.add('hidden');await showApp()}
+async function syncNow(){if(!user||role==='aluno')return;if(loading){reloadAgain=true;return}loading=true;try{await loadAll()}catch(e){console.error(e)}finally{loading=false;if(reloadAgain){reloadAgain=false;syncNow()}}}
 function scheduleSync(){clearTimeout(rtTimer);rtTimer=setTimeout(syncNow,600)}
 function startRealtime(){if(rtChannel)return;rtChannel=sb.channel('cronograma-sync');TABLES.forEach(t=>rtChannel.on('postgres_changes',{event:'*',schema:'public',table:t},scheduleSync));rtChannel.subscribe()}
 function stopRealtime(){if(rtChannel){try{sb.removeChannel(rtChannel)}catch(_){}rtChannel=null}}
 
-function applyRole(){const isAdmin=role==='admin',isInstr=role==='instrutor';document.querySelectorAll('[data-admin]').forEach(el=>el.classList.toggle('hidden',!isAdmin));document.querySelectorAll('[data-staff]').forEach(el=>el.classList.toggle('hidden',isInstr));document.body.classList.toggle('instr-mode',isInstr);$('userLabel').textContent=user.email+' · '+(isAdmin?'Administrador':isInstr?'Instrutor':'Equipe');$('logoutBtn').classList.remove('hidden')}
+function applyRole(){const isAdmin=role==='admin',isInstr=role==='instrutor';document.querySelectorAll('[data-admin]').forEach(el=>el.classList.toggle('hidden',!isAdmin));document.querySelectorAll('[data-staff]').forEach(el=>el.classList.toggle('hidden',isInstr));document.body.classList.toggle('instr-mode',isInstr);$('userLabel').textContent=user.email+' · '+(realRole==='admin'&&viewAs?'Administrador':isAdmin?'Administrador':isInstr?'Instrutor':'Equipe');$('logoutBtn').classList.remove('hidden')}
 function go(tab){if(tab==='reunioes')tab='agenda';if(role==='instrutor')tab='instrutor';else if(tab==='instrutor')tab='dashboard';if(!$('tab-'+tab))return;document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('tab-'+tab).classList.remove('hidden');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('#mobilebar [data-goto]').forEach(b=>b.classList.toggle('active',b.dataset.goto===tab));if(tab==='agenda')renderAgenda();if(tab==='reunioes')renderMeetings();if(tab==='dashboard')renderDashboard();if(tab==='equipe')renderMembers();if(tab==='pagamentos')renderPayments();if(tab==='metas')updateGoalCityInfo(true);window.scrollTo({top:0,behavior:'smooth'})}
 function renderAll(){renderInstructor();if(!window.__manRendered){window.__manRendered=true;renderManuais()}if(role==='instrutor')return;renderPayments();renderDashboard();renderAgenda();renderMeetings();renderProfessionals();renderCities();renderGoals();renderContents();renderMembers()}
 
@@ -543,8 +567,9 @@ $('forgotSend').onclick=async()=>{const email=$('forgotEmail').value.trim().toLo
  catch(err){const m=String(err.code||'')+' '+String(err.message||'');out.textContent=/not_authorized|not authorized/i.test(m)?'Ainda não conseguimos enviar e-mail automático para este endereço. Peça ao administrador um link de nova senha pelo WhatsApp.':/rate|429|too many|security purposes/i.test(m)?'Muitos pedidos em pouco tempo. Aguarde alguns minutos e tente de novo, ou peça o link ao administrador.':(ptError(err.message)||'Não foi possível enviar o link agora.')}
  finally{btn.disabled=false;btn.textContent='Enviar link de nova senha'}};
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){showPasswordSetup();$('passwordSetupTitle').textContent='Crie uma nova senha';$('passwordSetupNote').textContent='Digite a nova senha que você vai usar para entrar na plataforma.'}});
-async function showApp(){try{user=(await sb.auth.getUser()).data.user;if(!user)throw new Error('Sessão expirada. Entre novamente.');$('lessonDate').value=today();$('agendaMonth').value=today().slice(0,7);$('meetingDate').value=today();$('payMonth').value=today().slice(0,7);await loadAll();$('loginView').classList.add('hidden');if(role==='aluno')return;$('appView').classList.remove('hidden');$('mobilebar').classList.toggle('hidden',role==='instrutor');$('loginMessage').textContent='';startRealtime();go(role==='instrutor'?'instrutor':'dashboard')}catch(e){console.error(e);$('loginView').classList.remove('hidden');$('appView').classList.add('hidden');$('mobilebar').classList.add('hidden');$('loginMessage').textContent=ptError(e.message)||'Não foi possível carregar os dados.'}}
-$('logoutBtn').onclick=async()=>{stopRealtime();await sb.auth.signOut();user=null;role='equipe';window.__manRendered=false;$('studentView').classList.add('hidden');$('userLabel').textContent='';$('appView').classList.add('hidden');$('mobilebar').classList.add('hidden');$('loginView').classList.remove('hidden');$('logoutBtn').classList.add('hidden')};
+async function showApp(){try{user=(await sb.auth.getUser()).data.user;if(!user)throw new Error('Sessão expirada. Entre novamente.');$('lessonDate').value=today();$('agendaMonth').value=today().slice(0,7);$('meetingDate').value=today();$('payMonth').value=today().slice(0,7);await loadAll();$('loginView').classList.add('hidden');if(role==='aluno')return;$('studentView').classList.add('hidden');$('appView').classList.remove('hidden');$('mobilebar').classList.toggle('hidden',role==='instrutor');$('loginMessage').textContent='';startRealtime();go(role==='instrutor'?'instrutor':'dashboard')}catch(e){console.error(e);$('loginView').classList.remove('hidden');$('appView').classList.add('hidden');$('mobilebar').classList.add('hidden');$('loginMessage').textContent=ptError(e.message)||'Não foi possível carregar os dados.'}}
+$('viewAsSel').onchange=e=>changeViewAs(e.target.value);
+$('logoutBtn').onclick=async()=>{stopRealtime();setViewAs('');realRole='equipe';$('viewAsWrap').classList.add('hidden');$('viewAsBar').classList.add('hidden');await sb.auth.signOut();user=null;role='equipe';window.__manRendered=false;$('studentView').classList.add('hidden');$('userLabel').textContent='';$('appView').classList.add('hidden');$('mobilebar').classList.add('hidden');$('loginView').classList.remove('hidden');$('logoutBtn').classList.add('hidden')};
 
 // ---------- WhatsApp ----------
 let waNumber='';
