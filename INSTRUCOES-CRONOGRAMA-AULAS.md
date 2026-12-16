@@ -119,3 +119,8 @@ Agendamento numa janela única com cadastro rápido (＋) de município, instrut
 ## Atualização v15 (11/12/2026)
 
 Instrutor pode **↩ Desfazer** uma aula marcada como ministrada por engano (se ainda não foi paga) e **✎ Conteúdos**: incluir, trocar ou retirar conteúdos das aulas dele (antes ou no registro). O título do conteúdo vem sempre do cadastro. Continua sem poder mexer em data, horário, local, município, valor, pagamento, cancelar ou apagar fotos.
+
+
+## Atualização v17 (16/12/2026)
+
+`supabase-cronograma-aulas-v17.sql` (já aplicado): cada reunião tem **Quem pode ver** — 🔒 Só a coordenação ou 🎓 Coordenação e alunos (escolha obrigatória ao cadastrar). O aluno passa a ver, no link do município, as aulas do município e as reuniões/eventos liberados (título, data, horário, local/link). O que é só da coordenação é filtrado no banco e não chega à página do aluno. No cartão da reunião há um botão para mostrar/esconder do aluno.
