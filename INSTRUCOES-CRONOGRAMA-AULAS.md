@@ -124,3 +124,11 @@ Instrutor pode **↩ Desfazer** uma aula marcada como ministrada por engano (se 
 ## Atualização v17 (16/12/2026)
 
 `supabase-cronograma-aulas-v17.sql` (já aplicado): cada reunião tem **Quem pode ver** — 🔒 Só a coordenação ou 🎓 Coordenação e alunos (escolha obrigatória ao cadastrar). O aluno passa a ver, no link do município, as aulas do município e as reuniões/eventos liberados (título, data, horário, local/link). O que é só da coordenação é filtrado no banco e não chega à página do aluno. No cartão da reunião há um botão para mostrar/esconder do aluno.
+
+## Atualização v18 (16/12/2026)
+
+`supabase-cronograma-aulas-v18.sql` (já aplicado): aba **📦 Estoque** (só administrador) para camisetas, ecobags, manuais, jalecos e outros materiais.
+- Cada item tem nome, tamanho/modelo, quantidade, **valor por unidade**, aviso de quantidade mínima e observações; a tela soma o valor por item e o valor total em estoque.
+- A quantidade só muda por movimento: **＋ Entrada** (compra), **－ Saída** (entrega, com município opcional) ou **Contagem** (corrige para o número contado). O banco impede saída maior que o estoque e guarda data, quem registrou e saldo.
+- Entrada com valor diferente: o item passa a valer o custo médio.
+- Item com histórico deve ser desativado; excluir apaga também as entradas e saídas dele.
