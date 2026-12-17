@@ -135,4 +135,6 @@ Instrutor pode **↩ Desfazer** uma aula marcada como ministrada por engano (se 
 
 ## Previsão semanal clicável (17/12/2026)
 
-Na Visão geral, cada dia de **Próximos 7 dias** abre uma janela com as aulas e reuniões daquele dia (com os mesmos botões da Agenda) e os botões **＋ Agendar aula** e **＋ Cadastrar reunião**, já com a data preenchida. Não muda nada no banco.
+Na Visão geral, cada dia de **Próximos 7 dias** abre uma janela com as aulas e reuniões daquele dia (com os mesmos botões da Agenda) e os botões **＋ Agendar aula** e **＋ Agendar reunião**, já com a data preenchida. Não muda nada no banco.
+
+Na Agenda há um só par de botões, no topo: **＋ Agendar aula** e **＋ Agendar reunião**. Eles usam o dia selecionado no calendário (mostrado ao lado do título); sem dia selecionado, a data inicial é hoje.
