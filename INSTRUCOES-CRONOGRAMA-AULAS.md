@@ -132,3 +132,7 @@ Instrutor pode **↩ Desfazer** uma aula marcada como ministrada por engano (se 
 - A quantidade só muda por movimento: **＋ Entrada** (compra), **－ Saída** (entrega, com município opcional) ou **Contagem** (corrige para o número contado). O banco impede saída maior que o estoque e guarda data, quem registrou e saldo.
 - Entrada com valor diferente: o item passa a valer o custo médio.
 - Item com histórico deve ser desativado; excluir apaga também as entradas e saídas dele.
+
+## Previsão semanal clicável (17/12/2026)
+
+Na Visão geral, cada dia de **Próximos 7 dias** abre uma janela com as aulas e reuniões daquele dia (com os mesmos botões da Agenda) e os botões **＋ Agendar aula** e **＋ Cadastrar reunião**, já com a data preenchida. Não muda nada no banco.
